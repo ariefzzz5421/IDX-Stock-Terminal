@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { eligibleNewsSource, newsSourceKey, marketNewsEmbed, tickerInNewsTitle } from "../lib/alerts/news-rules";
+import { eligibleNewsSource, newsSourceKey, marketNewsEmbed, tickerInNewsTitle, issuerInNewsTitle } from "../lib/alerts/news-rules";
 
 const now=new Date("2026-11-05T03:00:00Z");
 const entry={
@@ -21,12 +21,36 @@ test("new KSEI documents eligible but outdated / unauthorised sources excluded",
 test("source-based news includes real article URL, date and an honest verification label",()=>{
  const embed=marketNewsEmbed(entry);
  assert.equal(embed.url,entry.sourceUrl);
- assert.equal(embed.fields[0].value,"SSMS");
- assert.match(embed.description,/AI NOT CONFIRMED/);
- assert.match(embed.fields[3].value,/Buka sumber asli/);
+ assert.equal(embed.fields[0].name,"🏢 Emiten");
+ assert.equal(embed.fields[0].value,"**SSMS** — SAWIT SUMBERMAS SARANA Tbk");
+ assert.equal(embed.fields[1].value,"🏛️ KSEI Announcements");
+ assert.match(embed.description,/🟡 Dokumen ditemukan · ringkasan AI belum terverifikasi/);
+ assert.doesNotMatch(embed.description,/AI NOT CONFIRMED/);
+ assert.match(embed.fields[4].value,/Buka sumber asli/);
  assert.doesNotMatch(embed.description,/CONFIRMED.*keterbukaan final/);
  assert.equal(tickerInNewsTitle(entry.title),"SSMS");
  assert.equal(tickerInNewsTitle("No stock ticker"),null);
+ assert.deepEqual(issuerInNewsTitle(entry.title),{ticker:"SSMS",name:"SAWIT SUMBERMAS SARANA Tbk"});
+ assert.deepEqual(issuerInNewsTitle("Schedule of Cash Dividend (ABCD)"),{ticker:"ABCD",name:null});
+ assert.equal(issuerInNewsTitle("No stock ticker"),null);
+});
+test("KSEI headline spelling is normalised and the issuer name is parsed from the title",()=>{
+ const vast={...entry,
+  sourceDocumentId:"ksei:dividend:VAST:2026-11-26",
+  title:"Schedule of Interim Deviden VASTLAND INDONESIA Tbk (VAST).",
+  publishedAt:new Date("2026-11-26T01:00:00Z"),fetchedAt:new Date("2026-11-26T02:00:00Z")};
+ const embed=marketNewsEmbed(vast);
+ assert.match(embed.title,/Interim Dividen VASTLAND INDONESIA Tbk \(VAST\)/);
+ assert.doesNotMatch(embed.title,/Deviden/);
+ assert.equal(embed.fields[0].value,"**VAST** — VASTLAND INDONESIA Tbk");
+ assert.equal(embed.fields[3].value,"26 November 2026");
+});
+test("confirmed AI summary is labelled as available without overstating it",()=>{
+ const confirmed={...entry,aiStatus:"CONFIRMED",aiSummary:"Ringkasan terverifikasi untuk SSMS."};
+ const embed=marketNewsEmbed(confirmed);
+ assert.match(embed.description,/Ringkasan terverifikasi untuk SSMS\./);
+ assert.match(embed.description,/✅ Ringkasan AI tersedia/);
+ assert.doesNotMatch(embed.description,/belum terverifikasi/);
 });
 test("source id hash supplies stable dedupe without exposing raw external id",()=>{
  const key=newsSourceKey(entry.sourceDocumentId);
