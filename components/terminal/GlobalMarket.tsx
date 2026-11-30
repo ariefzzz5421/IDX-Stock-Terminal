@@ -131,11 +131,8 @@ export function GlobalIndexCard({ index }: { index: GlobalIndex }) {
         <span className="font-normal text-dimmer">vs prev close</span>
       </p>
 
-      <div className="relative mt-auto">
+      <div className="mt-auto">
         <Sparkline points={index.spark} tone={tone} />
-        <span className="absolute left-0 top-0 bg-panel/80 px-1 text-micro uppercase tracking-[0.08em] text-dimmer">
-          1M daily
-        </span>
         <p className="mt-1.5 text-right text-micro uppercase tracking-[0.08em] text-dimmer">
           <span className="tabular-nums">{index.city} {index.session.localTime}</span>
         </p>

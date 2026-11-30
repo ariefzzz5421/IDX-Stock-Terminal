@@ -20,7 +20,7 @@ export default async function GlobalPage() {
     <div className="flex min-h-0 flex-1 flex-col gap-px">
       <Panel
         title="Global indices"
-        meta={`Top 5 world benchmarks · ${openCount} of 5 sessions open`}
+        meta={`Top 10 world benchmarks · ${openCount} of ${indices.length} sessions open`}
         bodyClassName=""
       >
         <div className="grid grid-cols-1 gap-px bg-rule sm:grid-cols-2 xl:grid-cols-5">

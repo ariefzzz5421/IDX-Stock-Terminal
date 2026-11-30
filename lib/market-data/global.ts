@@ -70,6 +70,11 @@ const INDEX_DEFS: IndexDef[] = [
   { symbol: "^HSI", name: "Hang Seng", region: "Hong Kong", flag: "hk", city: "Hong Kong", timeZone: "Asia/Hong_Kong", openMinute: 9 * 60 + 30, closeMinute: 16 * 60 },
   { symbol: "^STOXX50E", name: "EURO STOXX 50", region: "Eurozone", flag: "eu", city: "Frankfurt", timeZone: "Europe/Berlin", openMinute: 9 * 60, closeMinute: 17 * 60 + 30 },
   { symbol: "^FTSE", name: "FTSE 100", region: "United Kingdom", flag: "gb", city: "London", timeZone: "Europe/London", openMinute: 8 * 60, closeMinute: 16 * 60 + 30 },
+  { symbol: "000001.SS", name: "Shanghai Composite", region: "China", flag: "cn", city: "Shanghai", timeZone: "Asia/Shanghai", openMinute: 9 * 60 + 30, closeMinute: 15 * 60 },
+  { symbol: "^KS11", name: "KOSPI", region: "South Korea", flag: "kr", city: "Seoul", timeZone: "Asia/Seoul", openMinute: 9 * 60, closeMinute: 15 * 60 + 30 },
+  { symbol: "^STI", name: "STI", region: "Singapore", flag: "sg", city: "Singapore", timeZone: "Asia/Singapore", openMinute: 9 * 60, closeMinute: 17 * 60 },
+  { symbol: "^AXJO", name: "S&P/ASX 200", region: "Australia", flag: "au", city: "Sydney", timeZone: "Australia/Sydney", openMinute: 10 * 60, closeMinute: 16 * 60 },
+  { symbol: "^NSEI", name: "Nifty 50", region: "India", flag: "in", city: "Mumbai", timeZone: "Asia/Kolkata", openMinute: 9 * 60 + 15, closeMinute: 15 * 60 + 30 },
 ];
 
 /**
