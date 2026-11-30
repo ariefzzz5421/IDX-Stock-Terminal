@@ -41,6 +41,8 @@ export type GlobalIndex = {
   symbol: string;
   name: string;
   region: string;
+  /** Country/region flag code; artwork lives in public/flags/<flag>.svg. */
+  flag: string;
   city: string;
   level: number | null;
   change: number | null;
@@ -54,6 +56,7 @@ type IndexDef = {
   symbol: string;
   name: string;
   region: string;
+  flag: string;
   city: string;
   timeZone: string;
   /** Session window in exchange-local minutes after midnight, Mon–Fri. */
@@ -62,11 +65,11 @@ type IndexDef = {
 };
 
 const INDEX_DEFS: IndexDef[] = [
-  { symbol: "^GSPC", name: "S&P 500", region: "United States", city: "New York", timeZone: "America/New_York", openMinute: 9 * 60 + 30, closeMinute: 16 * 60 },
-  { symbol: "^N225", name: "Nikkei 225", region: "Japan", city: "Tokyo", timeZone: "Asia/Tokyo", openMinute: 9 * 60, closeMinute: 15 * 60 },
-  { symbol: "^HSI", name: "Hang Seng", region: "Hong Kong", city: "Hong Kong", timeZone: "Asia/Hong_Kong", openMinute: 9 * 60 + 30, closeMinute: 16 * 60 },
-  { symbol: "^STOXX50E", name: "EURO STOXX 50", region: "Eurozone", city: "Frankfurt", timeZone: "Europe/Berlin", openMinute: 9 * 60, closeMinute: 17 * 60 + 30 },
-  { symbol: "^FTSE", name: "FTSE 100", region: "United Kingdom", city: "London", timeZone: "Europe/London", openMinute: 8 * 60, closeMinute: 16 * 60 + 30 },
+  { symbol: "^GSPC", name: "S&P 500", region: "United States", flag: "us", city: "New York", timeZone: "America/New_York", openMinute: 9 * 60 + 30, closeMinute: 16 * 60 },
+  { symbol: "^N225", name: "Nikkei 225", region: "Japan", flag: "jp", city: "Tokyo", timeZone: "Asia/Tokyo", openMinute: 9 * 60, closeMinute: 15 * 60 },
+  { symbol: "^HSI", name: "Hang Seng", region: "Hong Kong", flag: "hk", city: "Hong Kong", timeZone: "Asia/Hong_Kong", openMinute: 9 * 60 + 30, closeMinute: 16 * 60 },
+  { symbol: "^STOXX50E", name: "EURO STOXX 50", region: "Eurozone", flag: "eu", city: "Frankfurt", timeZone: "Europe/Berlin", openMinute: 9 * 60, closeMinute: 17 * 60 + 30 },
+  { symbol: "^FTSE", name: "FTSE 100", region: "United Kingdom", flag: "gb", city: "London", timeZone: "Europe/London", openMinute: 8 * 60, closeMinute: 16 * 60 + 30 },
 ];
 
 /**
@@ -109,6 +112,7 @@ async function fetchIndex(def: IndexDef, now: Date): Promise<GlobalIndex> {
     symbol: def.symbol,
     name: def.name,
     region: def.region,
+    flag: def.flag,
     city: def.city,
     level: null,
     change: null,

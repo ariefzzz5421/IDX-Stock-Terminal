@@ -10,16 +10,6 @@ export const metadata: Metadata = { title: "Global — IDX Terminal" };
 // lib/market-data/global.ts, the same pattern lib/foreign-flow.ts uses.
 export const dynamic = "force-dynamic";
 
-const AS_OF_FORMAT = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "Asia/Jakarta",
-  day: "2-digit",
-  month: "short",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-  hour12: false,
-});
-
 export default async function GlobalPage() {
   await requireUser();
 
@@ -38,10 +28,6 @@ export default async function GlobalPage() {
             <GlobalIndexCard key={index.symbol} index={index} />
           ))}
         </div>
-        <p className="border-t border-rule bg-panel-hi px-4 py-2 text-micro leading-relaxed text-dimmer">
-          Level dan perubahan dari Yahoo Finance (chart harian 1 bulan). Status sesi dihitung dari
-          jam bursa lokal Senin–Jumat; kalender libur bursa tidak diterapkan.
-        </p>
       </Panel>
 
       <Panel
@@ -50,11 +36,6 @@ export default async function GlobalPage() {
         bodyClassName=""
       >
         <GlobalStockBoard rows={stocks.rows} />
-        <p className="border-t border-rule bg-panel-hi px-4 py-2 text-micro leading-relaxed text-dimmer">
-          Source: Yahoo Finance · Ranked by market cap · Prices in USD · Data as of{" "}
-          {AS_OF_FORMAT.format(stocks.fetchedAt)} WIB (fetch time). Quotes may be delayed by the
-          provider.
-        </p>
       </Panel>
     </div>
   );

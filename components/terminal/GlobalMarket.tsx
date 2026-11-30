@@ -93,8 +93,17 @@ export function GlobalIndexCard({ index }: { index: GlobalIndex }) {
           <h3 className="truncate font-display text-sm font-bold tracking-wide text-ink-hi">
             {index.name}
           </h3>
-          <p className="mt-0.5 text-micro uppercase tracking-[0.1em] text-dimmer">
-            {index.region} · {index.city}
+          <p className="mt-0.5 flex items-center gap-1.5 text-micro uppercase tracking-[0.1em] text-dimmer">
+            <img
+              src={`/flags/${index.flag}.svg`}
+              alt=""
+              width={18}
+              height={12}
+              className="h-3 w-[18px] shrink-0 rounded-[2px] object-cover"
+            />
+            <span className="truncate">
+              {index.region} · {index.city}
+            </span>
           </p>
         </div>
         <span
@@ -122,10 +131,12 @@ export function GlobalIndexCard({ index }: { index: GlobalIndex }) {
         <span className="font-normal text-dimmer">vs prev close</span>
       </p>
 
-      <div className="mt-auto">
+      <div className="relative mt-auto">
         <Sparkline points={index.spark} tone={tone} />
-        <p className="mt-1.5 flex items-center justify-between text-micro uppercase tracking-[0.08em] text-dimmer">
-          <span>1M daily</span>
+        <span className="absolute left-0 top-0 bg-panel/80 px-1 text-micro uppercase tracking-[0.08em] text-dimmer">
+          1M daily
+        </span>
+        <p className="mt-1.5 text-right text-micro uppercase tracking-[0.08em] text-dimmer">
           <span className="tabular-nums">{index.city} {index.session.localTime}</span>
         </p>
       </div>
