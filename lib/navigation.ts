@@ -1,4 +1,4 @@
-import { BrainCircuit, Flame, Globe2, LayoutDashboard, ListOrdered, MapPinned, Star, TrendingUp, UserRound, Layers3, UsersRound, Network, ChartNoAxesCombined, Puzzle, BookOpenText, MessageSquareText, Building2, PauseCircle, CircleHelp, BellRing, type LucideIcon } from "lucide-react";
+import { BrainCircuit, Flame, Globe, Globe2, LayoutDashboard, ListOrdered, MapPinned, Star, TrendingUp, UserRound, Layers3, UsersRound, Network, ChartNoAxesCombined, Puzzle, BookOpenText, MessageSquareText, Building2, PauseCircle, CircleHelp, BellRing, type LucideIcon } from "lucide-react";
 
 export type NavItem = { href: string; label: string; shortLabel?: string; icon: LucideIcon };
 
@@ -9,6 +9,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/foreign-flow", label: "Foreign Flow", shortLabel: "Flow", icon: TrendingUp },
   { href: "/hot", label: "Hot", icon: Flame },
   { href: "/market", label: "Market", icon: Globe2 },
+  { href: "/global", label: "Global", icon: Globe },
   { href: "/overview", label: "Overview", shortLabel: "Overview", icon: Network },
   { href: "/free-float", label: "Free Float", shortLabel: "Float", icon: ChartNoAxesCombined },
   { href: "/sector", label: "Sector", icon: Layers3 },
