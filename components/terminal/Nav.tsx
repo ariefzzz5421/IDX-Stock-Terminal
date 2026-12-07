@@ -9,7 +9,7 @@ import { useProfileLanguage } from "@/components/profile/LanguageControl";
 
 const INDONESIAN_LABELS: Record<string, string> = {
   "/dashboard": "Beranda", "/watchlist": "Pantauan", "/top10": "Top 10",
-  "/foreign-flow": "Foreign Flow", "/hot": "Hot", "/market": "Pasar", "/global": "Global",
+  "/foreign-flow": "Foreign Flow", "/hot": "Hot", "/market": "Pasar", "/global": "Global", "/e-ipo": "E-IPO",
   "/sector": "Sector", "/overview": "Overview", "/free-float": "Free Float", "/konglo": "Konglo", "/lokasi-bisnis": "Lokasi Bisnis",
   "/ai-analyst": "AI Analyst", "/alert": "Alert", "/extension": "Extension", "/bei": "BEI", "/suspensi": "Suspensi", "/panduan": "Panduan", "/research": "Research", "/stream": "Stream", "/account": "Profil",
 };
