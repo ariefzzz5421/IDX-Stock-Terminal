@@ -11,17 +11,21 @@ import {
   COMPANY_SUMMARIES,
   OFFERING_DETAILS,
   YEAR_SOURCES,
+  YEAR_SUMMARIES,
   findPastIpo,
   findUpcomingIpo,
   getBulkLivePrices,
   getIpoPerformance,
+  getPastIpoRows,
   type OfferingDetail,
   type PastIpo,
+  type PastIpoRow,
   type UpcomingIpo,
 } from "@/lib/e-ipo";
+import { EIpoBoard } from "@/components/terminal/EIpoBoard";
 import { getCompanyCatalogEntry } from "@/lib/company-catalog";
 import { companySummaryId } from "@/lib/company-summary-id";
-import { formatPct, formatPrice } from "@/lib/format";
+import { formatPct, formatPrice, formatValue } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -118,6 +122,17 @@ async function PastDetail({ ipo }: { ipo: PastIpo }) {
       value: formatPct(returnSinceIpo),
       tone: returnSinceIpo == null || returnSinceIpo === 0 ? undefined : returnSinceIpo > 0 ? "text-up" : "text-down",
     },
+    {
+      label: "Market cap",
+      // Live price × sourced total listed shares when the prospectus/BEI
+      // states the total; otherwise the catalog's reference figure.
+      value:
+        detail?.totalShares != null && livePrice != null
+          ? formatValue(detail.totalShares * livePrice)
+          : catalog?.marketCap != null
+            ? formatValue(catalog.marketCap)
+            : "—",
+    },
   ];
 
   return (
@@ -172,7 +187,7 @@ async function PastDetail({ ipo }: { ipo: PastIpo }) {
       {detail ? <UsesPanel detail={detail} /> : null}
 
       <Panel title="Kinerja sejak IPO" meta={performance.points.length ? `${performance.points.length} titik penutupan` : undefined} bodyClassName="">
-        <div className="grid grid-cols-2 gap-px bg-rule sm:grid-cols-3 xl:grid-cols-5">
+        <div className="grid grid-cols-2 gap-px bg-rule sm:grid-cols-3 xl:grid-cols-6">
           {perfStats.map((stat) => (
             <div key={stat.label} className="bg-panel px-4 py-3">
               <p className="text-micro font-semibold uppercase tracking-[0.1em] text-dim">{stat.label}</p>
@@ -247,10 +262,123 @@ async function UpcomingDetail({ ipo }: { ipo: UpcomingIpo }) {
   );
 }
 
+/* ------------------------------------------------------------------ */
+/* Per-year endpoint (/e-ipo/2026, /e-ipo/2025, …)                     */
+/* ------------------------------------------------------------------ */
+
+const RETURN_FMT = new Intl.NumberFormat("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: "exceptZero" });
+
+/** Diverging return bars for a year's best and worst performers. */
+function ReturnBars({ rows }: { rows: PastIpoRow[] }) {
+  const withReturn = rows.filter((row) => row.returnSinceIpo != null);
+  if (withReturn.length === 0) return <p className="px-4 py-6 text-sm text-dim">Harga live tidak tersedia untuk kohort ini.</p>;
+  const sorted = [...withReturn].sort((a, b) => (b.returnSinceIpo ?? 0) - (a.returnSinceIpo ?? 0));
+  const picks = sorted.length <= 16 ? sorted : [...sorted.slice(0, 8), ...sorted.slice(-8)];
+  const maxAbs = Math.max(...picks.map((row) => Math.abs(row.returnSinceIpo ?? 0)), 1);
+  return (
+    <div className="flex flex-col px-4 py-3">
+      {picks.map((row) => {
+        const value = row.returnSinceIpo ?? 0;
+        const width = Math.max(1.5, (Math.abs(value) / maxAbs) * 50);
+        const positive = value >= 0;
+        return (
+          <div key={row.ticker} className="flex items-center gap-3 border-b border-rule/40 py-1.5 last:border-0">
+            <Link href={`/e-ipo/${row.ticker}`} className="w-14 shrink-0 font-display text-xs font-bold tracking-wide text-cyan hover:underline">
+              {row.ticker}
+            </Link>
+            <div className="relative h-4 min-w-0 flex-1">
+              <span className="absolute inset-y-0 left-1/2 w-px bg-rule" aria-hidden="true" />
+              <span
+                className={`absolute inset-y-0.5 ${positive ? "bg-up" : "bg-down"}`}
+                style={positive ? { left: "50%", width: `${width}%` } : { right: "50%", width: `${width}%` }}
+                aria-hidden="true"
+              />
+            </div>
+            <span className={`w-24 shrink-0 text-right text-xs font-bold tabular-nums ${positive ? "text-up" : "text-down"}`}>
+              {RETURN_FMT.format(value)}%
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+async function YearDetail({ year }: { year: number }) {
+  const summary = YEAR_SUMMARIES.find((entry) => entry.year === year);
+  if (!summary) notFound();
+  const allRows = await getPastIpoRows();
+  const rows = allRows.filter((row) => Number(row.listingDate.slice(0, 4)) === year);
+  const returns = rows.map((row) => row.returnSinceIpo).filter((v): v is number => v != null).sort((a, b) => a - b);
+  const mean = returns.length ? returns.reduce((sum, v) => sum + v, 0) / returns.length : null;
+  const median = returns.length
+    ? returns.length % 2 === 1
+      ? returns[(returns.length - 1) / 2]
+      : (returns[returns.length / 2 - 1] + returns[returns.length / 2]) / 2
+    : null;
+  const gainers = returns.filter((v) => v > 0).length;
+  const best = rows.reduce<PastIpoRow | null>((acc, row) => (row.returnSinceIpo != null && (acc == null || row.returnSinceIpo > (acc.returnSinceIpo ?? 0)) ? row : acc), null);
+  const worst = rows.reduce<PastIpoRow | null>((acc, row) => (row.returnSinceIpo != null && (acc == null || row.returnSinceIpo < (acc.returnSinceIpo ?? 0)) ? row : acc), null);
+
+  const stats: { label: string; value: string; tone?: string }[] = [
+    { label: "Jumlah IPO", value: `${summary.count} emiten` },
+    { label: "Total dana terhimpun", value: fmtProceeds(summary.totalProceeds) },
+    { label: "Rata-rata return sejak IPO", value: mean != null ? `${RETURN_FMT.format(mean)}%` : "—", tone: mean == null || mean === 0 ? undefined : mean > 0 ? "text-up" : "text-down" },
+    { label: "Median return sejak IPO", value: median != null ? `${RETURN_FMT.format(median)}%` : "—", tone: median == null || median === 0 ? undefined : median > 0 ? "text-up" : "text-down" },
+    { label: "Di atas harga IPO", value: returns.length ? `${gainers} dari ${returns.length} (${RETURN_FMT.format((gainers / returns.length) * 100).replace("+", "")}%)` : "—" },
+    { label: "IPO terbesar", value: summary.largestTicker ? `${summary.largestTicker} · ${fmtProceeds(summary.largestProceeds)}` : "—" },
+    { label: "Return terbaik", value: best ? `${best.ticker} · ${RETURN_FMT.format(best.returnSinceIpo ?? 0)}%` : "—", tone: "text-up" },
+    { label: "Return terburuk", value: worst ? `${worst.ticker} · ${RETURN_FMT.format(worst.returnSinceIpo ?? 0)}%` : "—", tone: "text-down" },
+  ];
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-px">
+      <Panel title={`IPO ${year}`} meta={`${summary.count} emiten · kohort ${year}`} bodyClassName="px-4 py-4">
+        <p className="flex flex-wrap items-center gap-2 text-xs">
+          <Link href="/e-ipo" className="font-bold text-cyan hover:underline">← Semua tahun</Link>
+          <span aria-hidden="true" className="text-dim">·</span>
+          {YEAR_SUMMARIES.map((entry) => (
+            <Link
+              key={entry.year}
+              href={`/e-ipo/${entry.year}`}
+              className={`px-2 py-1 font-display font-bold tabular-nums ${entry.year === year ? "bg-amber/15 text-amber" : "bg-panel-hi text-dim hover:text-ink-hi"}`}
+            >
+              {entry.year}
+            </Link>
+          ))}
+        </p>
+        <div className="mt-4 grid grid-cols-2 gap-px bg-rule xl:grid-cols-4">
+          {stats.map((stat) => (
+            <div key={stat.label} className="bg-panel px-4 py-3">
+              <p className="text-micro font-semibold uppercase leading-relaxed tracking-[0.1em] text-dim">{stat.label}</p>
+              <p className={`mt-1 break-words font-display text-lg font-bold leading-tight tabular-nums ${stat.tone ?? "text-ink-hi"}`}>{stat.value}</p>
+            </div>
+          ))}
+        </div>
+      </Panel>
+
+      <Panel title="Kinerja kohort — return sejak IPO" meta="Harga live vs harga IPO" bodyClassName="">
+        <ReturnBars rows={rows} />
+      </Panel>
+
+      <Panel title={`IPO Terdaftar ${year}`} meta="Harga kini live" bodyClassName="">
+        <EIpoBoard rows={rows} lockYear />
+      </Panel>
+
+      <SourcesPanel sources={[YEAR_SOURCES[year] ?? "Dataset E-IPO IDX Terminal"]} />
+    </div>
+  );
+}
+
 export default async function IpoDetailPage(props: DetailPageProps) {
   await requireUser();
   const { ticker } = await props.params;
   const code = ticker.toUpperCase();
+  if (/^\d{4}$/.test(code)) {
+    const year = Number(code);
+    if (YEAR_SUMMARIES.some((entry) => entry.year === year)) return <YearDetail year={year} />;
+    notFound();
+  }
   const upcoming = findUpcomingIpo(code);
   if (upcoming) return <UpcomingDetail ipo={upcoming} />;
   const past = findPastIpo(code);

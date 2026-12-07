@@ -3,7 +3,8 @@ import { requireUser } from "@/lib/auth/session";
 import { Panel } from "@/components/terminal/Panel";
 import { SejarahExplorer } from "@/components/terminal/SejarahExplorer";
 import { HISTORY_EVENTS, getIhsgMonthlySeries, monthClose } from "@/lib/idx-history";
-import type { SejarahEventView } from "@/lib/idx-history-data";
+import { SID_SERIES, type SejarahEventView } from "@/lib/idx-history-data";
+import { SidChart } from "@/components/terminal/SidChart";
 
 export const metadata: Metadata = { title: "Sejarah — IDX Terminal" };
 // Every dashboard page is force-dynamic (the layout's session is per-request);
@@ -63,6 +64,20 @@ export default async function SejarahPage() {
         bodyClassName=""
       >
         <SejarahExplorer points={points} events={events} />
+      </Panel>
+
+      <Panel
+        title="Investor pasar modal (SID)"
+        meta={`Akhir tahun · KSEI · ${SID_SERIES[0].year} – ${SID_SERIES[SID_SERIES.length - 1].year}`}
+        bodyClassName=""
+      >
+        <SidChart />
+        <p className="border-t border-rule px-4 py-3 text-xs leading-relaxed text-dim">
+          SID (Single Investor Identification) diwajibkan sejak Februari 2012 berdasarkan Peraturan Bapepam-LK V.D.3;
+          satu investor dihitung satu kali walau memegang beberapa jenis aset. Angka 2025 adalah publikasi KSEI
+          ±20,32 juta per 29 Des 2025 — angka eksaknya belum diterbitkan. Sumber: KSEI, Statistik Pasar Modal
+          Indonesia & siaran pers akhir tahun.
+        </p>
       </Panel>
     </div>
   );

@@ -34,8 +34,9 @@ const SELECT_CLASS =
   "border border-rule bg-panel px-2.5 py-2 text-xs font-bold text-ink outline-none transition-colors hover:border-dim focus:border-amber";
 
 /** Past-IPO board with year / board dropdown filters (client-side over the
- * server-fetched rows, live prices included). */
-export function EIpoBoard({ rows }: { rows: PastIpoRow[] }) {
+ * server-fetched rows, live prices included). `lockYear` hides the year
+ * dropdown on the per-year pages, where the rows are already one cohort. */
+export function EIpoBoard({ rows, lockYear = false }: { rows: PastIpoRow[]; lockYear?: boolean }) {
   const [year, setYear] = useState<string>("all");
   const [board, setBoard] = useState<string>("all");
   const [query, setQuery] = useState("");
@@ -65,15 +66,17 @@ export function EIpoBoard({ rows }: { rows: PastIpoRow[] }) {
   return (
     <div>
       <div className="flex flex-wrap items-center gap-2 border-b border-rule px-4 py-3">
-        <label className="flex items-center gap-2 text-micro font-bold uppercase tracking-[0.1em] text-dim">
-          Tahun
-          <select value={year} onChange={(e) => setYear(e.target.value)} className={SELECT_CLASS} aria-label="Filter tahun listing">
-            <option value="all">Semua tahun</option>
-            {years.map((y) => (
-              <option key={y} value={y}>{y}</option>
-            ))}
-          </select>
-        </label>
+        {lockYear ? null : (
+          <label className="flex items-center gap-2 text-micro font-bold uppercase tracking-[0.1em] text-dim">
+            Tahun
+            <select value={year} onChange={(e) => setYear(e.target.value)} className={SELECT_CLASS} aria-label="Filter tahun listing">
+              <option value="all">Semua tahun</option>
+              {years.map((y) => (
+                <option key={y} value={y}>{y}</option>
+              ))}
+            </select>
+          </label>
+        )}
         <label className="flex items-center gap-2 text-micro font-bold uppercase tracking-[0.1em] text-dim">
           Papan
           <select value={board} onChange={(e) => setBoard(e.target.value)} className={SELECT_CLASS} aria-label="Filter papan pencatatan">

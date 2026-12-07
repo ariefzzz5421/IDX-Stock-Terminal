@@ -112,12 +112,9 @@ export function ProceedsDonut({ uses }: { uses: ProceedUse[] }) {
             />
           ))}
         </svg>
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-10 text-center">
-          <p className="font-display text-2xl font-bold tabular-nums text-ink-hi">
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-center">
+          <p className="font-display text-3xl font-bold tabular-nums text-ink-hi">
             {active ? `${active.approx ? "±" : ""}${PCT_FMT.format(active.pct)}%` : "100%"}
-          </p>
-          <p className="mt-1 line-clamp-3 text-[11px] leading-snug text-dim">
-            {active ? active.label : "Penggunaan dana bersih"}
           </p>
         </div>
       </div>

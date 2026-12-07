@@ -44,6 +44,24 @@ function shiftMonths(iso: string, months: number): string {
   return shifted.toISOString().slice(0, 10);
 }
 
+/**
+ * lightweight-charts hands back times in whatever shape its time scale
+ * normalised them to — string, UTCTimestamp, or a BusinessDay object.
+ * Normalise all three to an ISO date string before comparing with the
+ * series data (comparing the raw value silently never matches).
+ */
+function timeToIso(time: Time): string {
+  if (typeof time === "string") return time;
+  if (typeof time === "number") return new Date(time * 1000).toISOString().slice(0, 10);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${time.year}-${pad(time.month)}-${pad(time.day)}`;
+}
+
+/** Absolute distance in days between two ISO dates. */
+function dayDistance(a: string, b: string): number {
+  return Math.abs(new Date(`${a}T00:00:00Z`).getTime() - new Date(`${b}T00:00:00Z`).getTime()) / 86_400_000;
+}
+
 function chartPalette() {
   const styles = getComputedStyle(document.documentElement);
   const read = (token: string) => styles.getPropertyValue(token).trim();
@@ -79,7 +97,7 @@ export function SejarahExplorer({ points, events }: { points: IhsgPoint[]; event
           position: "inBar" as const,
           shape: "circle" as const,
           color: CATEGORY_COLORS[event.category],
-          size: 1,
+          size: 1.6,
         })),
     [events, activeCats],
   );
@@ -113,12 +131,24 @@ export function SejarahExplorer({ points, events }: { points: IhsgPoint[]; event
 
     chart.subscribeCrosshairMove((param) => {
       const data = param.seriesData?.get(series) as { time: Time; value: number } | undefined;
-      setHover(data ? { time: String(data.time), value: data.value } : null);
+      setHover(data ? { time: timeToIso(data.time), value: data.value } : null);
     });
     chart.subscribeClick((param) => {
       if (!param.time) return;
-      const idx = events.findIndex((event) => event.markerTime === String(param.time));
-      if (idx >= 0) setSelected(idx);
+      const clicked = timeToIso(param.time);
+      // Exact month first; otherwise the nearest event to the clicked point,
+      // so clicking anywhere on the line always surfaces the closest story.
+      let best = -1;
+      let bestDistance = Number.POSITIVE_INFINITY;
+      events.forEach((event, idx) => {
+        if (!event.markerTime) return;
+        const distance = dayDistance(event.markerTime, clicked);
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          best = idx;
+        }
+      });
+      if (best >= 0) setSelected(best);
     });
 
     return () => {
@@ -159,6 +189,18 @@ export function SejarahExplorer({ points, events }: { points: IhsgPoint[]; event
   const select = (idx: number) => {
     setSelected(idx);
     focusEvent(events[idx]);
+  };
+  /** Timeline clicks also bring the chart back into view on small screens,
+   * where the detail card above the list would otherwise change off-screen. */
+  const selectFromTimeline = (idx: number) => {
+    select(idx);
+    const container = containerRef.current;
+    if (container) {
+      const rect = container.getBoundingClientRect();
+      if (rect.top < 0 || rect.bottom > window.innerHeight) {
+        container.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
   };
   const step = (dir: 1 | -1) => {
     if (events.length === 0) return;
@@ -217,7 +259,15 @@ export function SejarahExplorer({ points, events }: { points: IhsgPoint[]; event
       {/* Readout */}
       <p className="px-4 pt-3 text-sm tabular-nums text-ink">
         {hover ? (
-          <>{fmtMonth(hover.time)} · <strong className="text-ink-hi">{fmtLevel(hover.value)}</strong></>
+          <>
+            {fmtMonth(hover.time)} · <strong className="text-ink-hi">{fmtLevel(hover.value)}</strong>
+            {(() => {
+              const hoverEvent = events.find(
+                (event) => event.markerTime != null && event.markerTime.slice(0, 7) === hover.time.slice(0, 7),
+              );
+              return hoverEvent ? <span className="text-dim"> · {hoverEvent.title} — klik untuk detail</span> : null;
+            })()}
+          </>
         ) : lastPoint ? (
           <>{fmtDate(lastPoint.time)} · <strong className="text-ink-hi">{fmtLevel(lastPoint.value)}</strong> <span className="text-dim">· penutupan bulanan terakhir</span></>
         ) : (
@@ -282,7 +332,7 @@ export function SejarahExplorer({ points, events }: { points: IhsgPoint[]; event
               <li key={`${event.date}-${event.title}`} className="border-b border-rule/60 last:border-0">
                 <button
                   type="button"
-                  onClick={() => select(idx)}
+                  onClick={() => selectFromTimeline(idx)}
                   aria-current={isActive ? "true" : undefined}
                   className={`flex w-full min-w-0 items-baseline gap-3 px-4 py-2.5 text-left transition-colors ${isActive ? "bg-amber/10" : "hover:bg-panel-hi"}`}
                 >

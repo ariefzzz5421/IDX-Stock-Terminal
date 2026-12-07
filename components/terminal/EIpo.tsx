@@ -89,8 +89,8 @@ export function IpoSummaryStrip() {
     <div className="grid grid-cols-2 gap-px bg-rule xl:grid-cols-4">
       {stats.map((stat) => (
         <div key={stat.label} className="bg-panel px-4 py-3">
-          <p className="text-micro font-semibold uppercase tracking-[0.1em] text-dim">{stat.label}</p>
-          <p className="mt-1 truncate font-display text-2xl font-bold tabular-nums text-ink-hi" title={stat.value}>{stat.value}</p>
+          <p className="text-micro font-semibold uppercase leading-relaxed tracking-[0.1em] text-dim">{stat.label}</p>
+          <p className="mt-1 break-words font-display text-[21px] font-bold leading-tight tabular-nums text-ink-hi sm:text-2xl">{stat.value}</p>
           <p className="mt-0.5 text-[11px] leading-snug text-ink">{stat.sub}</p>
         </div>
       ))}
@@ -109,17 +109,19 @@ export function YearlySummaryTable() {
         <thead>
           <tr className="bg-panel-hi text-left">
             {["Tahun", "Jumlah IPO", "Total Dana Terhimpun", "IPO Terbesar", "Dana Terbesar"].map((h, i) => (
-              <th key={h} className={`px-4 py-2.5 font-display text-micro font-bold uppercase tracking-[0.12em] text-amber ${i >= 1 ? "text-right" : ""} ${i === 3 ? "text-left" : ""}`}>{h}</th>
+              <th key={h} className={`whitespace-nowrap px-4 py-2.5 font-display text-micro font-bold uppercase tracking-[0.12em] text-amber ${i >= 1 ? "text-right" : ""} ${i === 3 ? "text-left" : ""} ${i === 4 ? "hidden md:table-cell" : ""}`}>{h}</th>
             ))}
           </tr>
         </thead>
         <tbody>
           {YEAR_SUMMARIES.map((summary) => (
             <tr key={summary.year} className="border-b border-rule/60 last:border-0 hover:bg-panel-hi">
-              <td className="px-4 py-2.5 font-display font-bold tabular-nums text-ink-hi">{summary.year}</td>
-              <td className="px-4 py-2.5 text-right tabular-nums text-ink">{summary.count} emiten</td>
-              <td className="px-4 py-2.5 text-right tabular-nums text-ink">{fmtProceeds(summary.totalProceeds)}</td>
-              <td className="px-4 py-2.5">
+              <td className="whitespace-nowrap px-4 py-2.5 font-display font-bold tabular-nums">
+                <Link href={`/e-ipo/${summary.year}`} className="text-cyan hover:underline">{summary.year}</Link>
+              </td>
+              <td className="whitespace-nowrap px-4 py-2.5 text-right tabular-nums text-ink">{summary.count} emiten</td>
+              <td className="whitespace-nowrap px-4 py-2.5 text-right tabular-nums text-ink">{fmtProceeds(summary.totalProceeds)}</td>
+              <td className="whitespace-nowrap px-4 py-2.5">
                 {summary.largestTicker ? (
                   <Link href={`/e-ipo/${summary.largestTicker}`} className="font-display font-bold tracking-wide text-cyan hover:underline">
                     {summary.largestTicker}
@@ -128,7 +130,7 @@ export function YearlySummaryTable() {
                   "—"
                 )}
               </td>
-              <td className="px-4 py-2.5 text-right tabular-nums text-ink">{fmtProceeds(summary.largestProceeds)}</td>
+              <td className="hidden whitespace-nowrap px-4 py-2.5 text-right tabular-nums text-ink md:table-cell">{fmtProceeds(summary.largestProceeds)}</td>
             </tr>
           ))}
         </tbody>

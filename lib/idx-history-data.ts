@@ -82,3 +82,39 @@ export type SejarahEventView = HistoryEvent & {
   /** Monthly close of the event's month; null when outside the series. */
   monthValue: number | null;
 };
+
+/* ------------------------------------------------------------------ */
+/* Investor pasar modal (SID) — year-end totals, KSEI                */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Jumlah investor pasar modal berdasarkan Single Investor Identification
+ * (SID) yang diterbitkan KSEI, posisi akhir tahun. Sumber: KSEI — Statistik
+ * Pasar Modal Indonesia & siaran pers akhir tahun (2012–2015 dari seri
+ * pertumbuhan SID KSEI sebagaimana direproduksi Bareksa dan tesis UKMC/UIB;
+ * 2016 angka final 894.116; 2021 OJK Statistik Pasar Modal Sem II-2021,
+ * cocok dengan Statistik KSEI Des 2024; 2022–2024 Statistik KSEI Des 2024).
+ * Bukan "total SID terbit" (basis lebih luas, termasuk SID institusi).
+ * Lonjakan 2016 (+105,97%) sebagian besar peristiwa basis: konsolidasi
+ * S-INVEST (Agu 2016) dan KSEI menjadi SID Generator investor SBN (Okt 2016).
+ * 2025: angka eksak belum diterbitkan KSEI — nilai di bawah adalah publikasi
+ * resmi ±20,32 juta per 29 Des 2025 (ditandai approx).
+ */
+export type SidPoint = { year: number; investors: number; approx?: boolean };
+
+export const SID_SERIES: SidPoint[] = [
+  { year: 2012, investors: 281256 },
+  { year: 2013, investors: 320506 },
+  { year: 2014, investors: 364465 },
+  { year: 2015, investors: 434107 },
+  { year: 2016, investors: 894116 },
+  { year: 2017, investors: 1122668 },
+  { year: 2018, investors: 1619372 },
+  { year: 2019, investors: 2484354 },
+  { year: 2020, investors: 3880753 },
+  { year: 2021, investors: 7489337 },
+  { year: 2022, investors: 10311152 },
+  { year: 2023, investors: 12168061 },
+  { year: 2024, investors: 14871639 },
+  { year: 2025, investors: 20320000, approx: true },
+];

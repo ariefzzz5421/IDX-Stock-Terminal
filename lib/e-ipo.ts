@@ -71,6 +71,10 @@ export type ProceedUse = {
 
 export type OfferingDetail = {
   pctCapital: number | null;
+  /** Total listed shares after the IPO, only where a source states the total
+   * itself (BEI announcements / prospectus reporting) — never back-solved
+   * from the offered percentage. Used for a live market-cap figure. */
+  totalShares?: number;
   newShares: number | null;
   divestmentShares: number | null;
   divestmentNote: string | null;
@@ -192,6 +196,32 @@ export const UPCOMING_IPOS: UpcomingIpo[] = [
 export const PIPELINE_NOTE =
   "Selain dua nama di atas, BEI mencatat 7 perusahaan lain dalam antrean registrasi IPO (per 4 Des 2026): 3 bahan baku (basic materials), 2 kesehatan, 1 energi, 1 keuangan. Namanya belum dipublikasikan BEI.";
 
+/**
+ * Origin of the e-IPO system itself. Sources: IDX Annual Report 2020 and the
+ * joint OJK–SRO press release of 10 Aug 2020 (soft launch, coinciding with
+ * the 43rd anniversary of the capital market's reactivation); POJK No.
+ * 41/POJK.04/2020 (2 Jul 2020, effective 1 Jan 2021); OJK decree
+ * Kep-45/D.04/2020 appointing BEI, KPEI and KSEI as system providers. No
+ * official source names a first IPO run through e-IPO (adoption was phased
+ * through H2 2020), so none is claimed here.
+ */
+export const EIPO_ABOUT = {
+  launchedLabel: "10 Agustus 2020",
+  text: "Sistem e-IPO (e-ipo.co.id) diluncurkan OJK bersama SRO — BEI, KPEI, dan KSEI — pada 10 Agustus 2020, bertepatan dengan HUT ke-43 pengaktifan kembali pasar modal Indonesia, berdasarkan POJK No. 41/POJK.04/2020. Penggunaannya menjadi wajib mulai 1 Januari 2021 untuk penawaran umum yang memakai penjamin emisi dan akan dicatatkan di bursa. Sebelum e-IPO, pemesanan saham IPO dilakukan manual lewat perusahaan sekuritas; sejak e-IPO seluruh proses — dari penjajakan minat sampai distribusi saham ke akun efek — berjalan elektronik dan terpusat, dan investor cukup memesan lewat e-ipo.co.id atau partisipan sistem di sekuritasnya. BEI/OJK tidak mencatat secara resmi IPO pertama yang memakai sistem ini karena adopsinya berjalan bertahap sepanjang 2020.",
+  flow: [
+    { step: "Penawaran awal", desc: "Book building — investor menyatakan minat; harga penawaran final ditetapkan dari hasil penjajakan." },
+    { step: "Penawaran umum", desc: "Pemesanan mengikat selama 3–5 hari kerja; dana ditampung di RDN investor." },
+    { step: "Penjatahan", desc: "Alokasi saham ditetapkan; pesanan yang tidak teralokasi dananya dikembalikan (refund)." },
+    { step: "Distribusi elektronik", desc: "Saham masuk ke akun efek investor di KSEI." },
+    { step: "Pencatatan", desc: "Saham resmi tercatat dan mulai diperdagangkan di BEI." },
+  ],
+  sources: [
+    "BEI — Laporan Tahunan 2020; siaran pers bersama OJK–SRO, 10 Agu 2020",
+    "POJK No. 41/POJK.04/2020 tentang Penawaran Umum Secara Elektronik (2 Jul 2020; efektif 1 Jan 2021)",
+    "Kep-45/D.04/2020 — BEI, KPEI, KSEI sebagai Penyedia Sistem Penawaran Umum Elektronik",
+  ],
+};
+
 /* ------------------------------------------------------------------ */
 /* Prospectus breakdowns + company summaries (2026 cohort)             */
 /* ------------------------------------------------------------------ */
@@ -225,7 +255,8 @@ export const OFFERING_DETAILS: Record<string, OfferingDetail> = {
     sources: ["Prospektus Ringkas ANDA, 5 Nov 2026 (via Pluang; Periskop)", "Prospektus Awal ANDA via e-ipo.co.id", "IDXChannel — rincian penggunaan dana ANDA"],
   },
   WBSA: {
-    pctCapital: 20.75, newShares: 1800000000, divestmentShares: null, divestmentNote: null,
+    pctCapital: 20.75,
+    totalShares: 8675000000, newShares: 1800000000, divestmentShares: null, divestmentNote: null,
     nominal: 40, priceRange: [150, 170], warrants: "Tidak ada",
     effectiveLabel: null, offeringLabel: "dibuka 2 Apr 2026",
     uses: [
@@ -236,7 +267,8 @@ export const OFFERING_DETAILS: Record<string, OfferingDetail> = {
     sources: ["Pengumuman pencatatan BEI Peng-P-00518/BEI.PP1/04-2026", "Keterbukaan informasi WBSA ke OJK/BEI, 26 Jun 2026", "OJK — Ikhtisar Emisi Efek 2026"],
   },
   JELI: {
-    pctCapital: 21.01, newShares: 266000000, divestmentShares: null, divestmentNote: null,
+    pctCapital: 21.01,
+    totalShares: 1266000000, newShares: 266000000, divestmentShares: null, divestmentNote: null,
     nominal: 100, priceRange: [900, 1120], warrants: null,
     effectiveLabel: null, offeringLabel: "1–3 Jul 2026",
     uses: [
@@ -262,7 +294,8 @@ export const OFFERING_DETAILS: Record<string, OfferingDetail> = {
     sources: ["Analisis prospektus JECX — Aluna; MediaKompeten", "Pluang — rincian komponen dana JECX", "OJK — Ikhtisar Emisi Efek 2026"],
   },
   BACH: {
-    pctCapital: 15.06, newShares: 615000000, divestmentShares: null, divestmentNote: null,
+    pctCapital: 15.06,
+    totalShares: 4084430000, newShares: 615000000, divestmentShares: null, divestmentNote: null,
     nominal: 50, priceRange: [400, 500], warrants: "Tidak ada",
     effectiveLabel: "29 Jun 2026", offeringLabel: "1–3 Jul 2026",
     uses: [
@@ -273,7 +306,8 @@ export const OFFERING_DETAILS: Record<string, OfferingDetail> = {
     sources: ["Riset IPO Kiwoom Sekuritas — mengutip Prospektus BACH", "Analisis prospektus BACH — Aluna; Pluang", "OJK — Ikhtisar Emisi Efek 2026"],
   },
   EMMI: {
-    pctCapital: 30, newShares: 522857000, divestmentShares: null, divestmentNote: null,
+    pctCapital: 30,
+    totalShares: 1742857000, newShares: 522857000, divestmentShares: null, divestmentNote: null,
     nominal: 50, priceRange: [446, 515], warrants: null,
     effectiveLabel: null, offeringLabel: "2–6 Jul 2026",
     uses: [
@@ -298,7 +332,8 @@ export const OFFERING_DETAILS: Record<string, OfferingDetail> = {
     sources: ["Prospektus Awal PRDL via Emitenhub; Pluang", "Prospektus PRDL via e-ipo.co.id", "OJK — Ikhtisar Emisi Efek 2026"],
   },
   RANS: {
-    pctCapital: 20.02, newShares: 2525000000, divestmentShares: null, divestmentNote: null,
+    pctCapital: 20.02,
+    totalShares: 12609250000, newShares: 2525000000, divestmentShares: null, divestmentNote: null,
     nominal: null, priceRange: [135, 170], warrants: null,
     effectiveLabel: null, offeringLabel: "2–8 Jul 2026",
     uses: [
