@@ -17,12 +17,15 @@ import {
   getBulkLivePrices,
   getIpoPerformance,
   getPastIpoRows,
+  getUpcomingHighlight,
+  jakartaTodayIso,
   type OfferingDetail,
   type PastIpo,
   type PastIpoRow,
   type UpcomingIpo,
 } from "@/lib/e-ipo";
 import { EIpoBoard } from "@/components/terminal/EIpoBoard";
+import { HighlightBanner } from "@/components/terminal/EIpo";
 import { getCompanyCatalogEntry } from "@/lib/company-catalog";
 import { companySummaryId } from "@/lib/company-summary-id";
 import { formatPct, formatPrice, formatValue } from "@/lib/format";
@@ -207,10 +210,16 @@ async function UpcomingDetail({ ipo }: { ipo: UpcomingIpo }) {
   const code = ipo.ticker;
   const detail = OFFERING_DETAILS[code] ?? null;
   const summary = COMPANY_SUMMARIES[code] ?? null;
+  const highlight = getUpcomingHighlight(ipo, jakartaTodayIso());
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-px">
       <Panel title={`${code} — ${ipo.company}`} meta="IPO mendatang · e-IPO" bodyClassName="px-4 py-4">
+        {highlight ? (
+          <div className="-mx-4 -mt-4 mb-4">
+            <HighlightBanner highlight={highlight} />
+          </div>
+        ) : null}
         <div className="flex flex-wrap items-center gap-4">
           <CompanyLogo code={code} size="lg" />
           <div className="min-w-0 flex-1">

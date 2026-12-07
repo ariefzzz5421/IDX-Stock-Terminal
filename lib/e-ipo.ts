@@ -58,6 +58,12 @@ export type UpcomingIpo = {
   offeringPeriod: string | null;
   listingDate: string | null;
   note: string | null;
+  /** Structured phase dates (ISO) driving the board's live highlight; the
+   * strings above remain the display copy. */
+  bookBuildingStart?: string;
+  bookBuildingEnd?: string;
+  offeringStart?: string;
+  offeringEnd?: string;
 };
 
 export type ProceedUse = {
@@ -173,6 +179,10 @@ export const UPCOMING_IPOS: UpcomingIpo[] = [
     offeringPeriod: "1–7 Des 2026",
     listingDate: "2026-12-09",
     note: null,
+    bookBuildingStart: "2026-11-23",
+    bookBuildingEnd: "2026-11-25",
+    offeringStart: "2026-12-01",
+    offeringEnd: "2026-12-07",
   },
   {
     ticker: "ANDA",
@@ -189,6 +199,8 @@ export const UPCOMING_IPOS: UpcomingIpo[] = [
     bookBuilding: "5–17 Nov 2026",
     offeringPeriod: null,
     listingDate: null,
+    bookBuildingStart: "2026-11-05",
+    bookBuildingEnd: "2026-11-17",
     note: "Jadwal awal (penawaran 24–27 Nov, listing 1 Des) terlewat — BEI menunggu konfirmasi OJK/penjamin emisi untuk tanggal baru.",
   },
 ];
@@ -500,4 +512,66 @@ export function findPastIpo(ticker: string): PastIpo | null {
 
 export function findUpcomingIpo(ticker: string): UpcomingIpo | null {
   return UPCOMING_IPOS.find((ipo) => ipo.ticker === ticker.toUpperCase()) ?? null;
+}
+
+/* ------------------------------------------------------------------ */
+/* Live highlight for the upcoming board                               */
+/* ------------------------------------------------------------------ */
+
+const HIGHLIGHT_DATE_FMT = new Intl.DateTimeFormat("id-ID", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "Asia/Jakarta",
+});
+
+function fmtHighlightDate(iso: string): string {
+  return HIGHLIGHT_DATE_FMT.format(new Date(`${iso}T12:00:00+07:00`));
+}
+
+/** Today's date in Jakarta as an ISO date string (YYYY-MM-DD). */
+export function jakartaTodayIso(): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
+
+function dayDiff(fromIso: string, toIso: string): number {
+  const parse = (iso: string) => {
+    const [y, m, d] = iso.split("-").map(Number);
+    return Date.UTC(y, m - 1, d);
+  };
+  return Math.round((parse(toIso) - parse(fromIso)) / 86_400_000);
+}
+
+export type UpcomingHighlight = { label: string };
+
+/**
+ * The live-phase highlight for an upcoming IPO, or null when nothing about
+ * it is happening right now. Priority: imminent listing, then a running
+ * offering, then a running book building, then a finished offering that is
+ * still waiting for its listing day.
+ */
+export function getUpcomingHighlight(ipo: UpcomingIpo, todayIso: string): UpcomingHighlight | null {
+  if (ipo.listingDate) {
+    const inDays = dayDiff(todayIso, ipo.listingDate);
+    if (inDays >= 0 && inDays <= 3) {
+      const when = inDays === 0 ? "Listing hari ini" : inDays === 1 ? "Listing besok" : `Listing ${inDays} hari lagi`;
+      return { label: `${when} — ${fmtHighlightDate(ipo.listingDate)}` };
+    }
+  }
+  if (ipo.offeringStart && ipo.offeringEnd && todayIso >= ipo.offeringStart && todayIso <= ipo.offeringEnd) {
+    return { label: `Masa penawaran sedang berjalan — berakhir ${fmtHighlightDate(ipo.offeringEnd)}` };
+  }
+  if (ipo.bookBuildingStart && ipo.bookBuildingEnd && todayIso >= ipo.bookBuildingStart && todayIso <= ipo.bookBuildingEnd) {
+    return { label: `Book building sedang berjalan — berakhir ${fmtHighlightDate(ipo.bookBuildingEnd)}` };
+  }
+  if (ipo.offeringEnd && todayIso > ipo.offeringEnd && ipo.listingDate && dayDiff(todayIso, ipo.listingDate) > 3) {
+    return { label: `Penawaran selesai — listing ${fmtHighlightDate(ipo.listingDate)}` };
+  }
+  return null;
 }

@@ -5,6 +5,9 @@ import {
   PAST_IPOS_ALL,
   PIPELINE_NOTE,
   YEAR_SUMMARIES,
+  getUpcomingHighlight,
+  jakartaTodayIso,
+  type UpcomingHighlight,
   type UpcomingIpo,
   type YearSummary,
 } from "@/lib/e-ipo";
@@ -143,10 +146,38 @@ export function YearlySummaryTable() {
 /* Upcoming IPO cards                                                  */
 /* ------------------------------------------------------------------ */
 
-function UpcomingCard({ ipo }: { ipo: UpcomingIpo }) {
+/** Pulsing live dot used by the highlight banner. */
+function LiveDot() {
+  return (
+    <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber opacity-75" />
+      <span className="relative inline-flex h-2 w-2 rounded-full bg-amber" />
+    </span>
+  );
+}
+
+export function HighlightBanner({ highlight }: { highlight: UpcomingHighlight }) {
+  return (
+    <p className="flex items-center gap-2 bg-amber/15 px-3 py-2 text-[11px] font-bold uppercase tracking-[0.08em] text-amber">
+      <LiveDot />
+      {highlight.label}
+    </p>
+  );
+}
+
+function UpcomingCard({ ipo, highlight }: { ipo: UpcomingIpo; highlight: UpcomingHighlight | null }) {
   const listingIn = ipo.listingDate ? daysUntil(ipo.listingDate) : null;
   return (
-    <article className="flex flex-col border-b border-rule/60 px-4 py-4 last:border-0 sm:border-b-0 sm:odd:border-r lg:border-b-0 lg:[&:not(:last-child)]:border-r">
+    <article
+      className={`flex flex-col border-b border-rule/60 px-4 py-4 last:border-0 sm:border-b-0 sm:odd:border-r lg:border-b-0 lg:[&:not(:last-child)]:border-r ${
+        highlight ? "bg-amber/[0.05] shadow-[inset_0_0_0_1px] shadow-amber/50" : ""
+      }`}
+    >
+      {highlight ? (
+        <div className="-mx-4 -mt-4 mb-3">
+          <HighlightBanner highlight={highlight} />
+        </div>
+      ) : null}
       <div className="flex items-start gap-3">
         <CompanyLogo code={ipo.ticker} size="md" />
         <div className="min-w-0 flex-1">
@@ -218,11 +249,15 @@ function UpcomingCard({ ipo }: { ipo: UpcomingIpo }) {
 }
 
 export function UpcomingIpoBoard({ ipos }: { ipos: UpcomingIpo[] }) {
+  const today = jakartaTodayIso();
+  const decorated = ipos.map((ipo) => ({ ipo, highlight: getUpcomingHighlight(ipo, today) }));
+  // Whatever is live right now leads the board.
+  decorated.sort((a, b) => Number(b.highlight != null) - Number(a.highlight != null));
   return (
     <div>
       <div className="grid sm:grid-cols-2">
-        {ipos.map((ipo) => (
-          <UpcomingCard key={ipo.ticker} ipo={ipo} />
+        {decorated.map(({ ipo, highlight }) => (
+          <UpcomingCard key={ipo.ticker} ipo={ipo} highlight={highlight} />
         ))}
       </div>
       <p className="border-t border-rule px-4 py-3 text-xs leading-relaxed text-dim">{PIPELINE_NOTE}</p>
