@@ -12,6 +12,9 @@ export function discordWebhookConfigured(): boolean {
 export function marketWebhookConfigured(): boolean {
   return Boolean(process.env.DISCORD_MARKET_WEBHOOK_URL?.trim() || process.env.DISCORD_WEBHOOK_URL?.trim());
 }
+export function ipoWebhookConfigured(): boolean {
+  return Boolean(process.env.DISCORD_IPO_WEBHOOK_URL?.trim() || process.env.DISCORD_WEBHOOK_URL?.trim());
+}
 
 export async function getAlertSettings() {
   return prisma.discordAlertSettings.upsert({
