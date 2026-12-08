@@ -88,6 +88,15 @@ export default async function StockPage({ params }: PageProps<"/asset/[ticker]">
     fresh.lastPrice != null && fresh.prevClose != null
       ? fresh.lastPrice - fresh.prevClose
       : null;
+  // The stored stock record often has no market cap for recent listings.
+  // Derive it from the live price × listed shares — the shares figure the
+  // details resolver already sources (IDX listed shares / Yahoo statistics /
+  // catalog) — and only fall back to "—" when neither exists.
+  const marketCap =
+    fresh.marketCap ??
+    (fresh.lastPrice != null && details?.quote.sharesOutstanding
+      ? fresh.lastPrice * details.quote.sharesOutstanding
+      : null);
 
 
   return (
@@ -134,7 +143,7 @@ export default async function StockPage({ params }: PageProps<"/asset/[ticker]">
             <Stat k={dailyTrading.estimatedValue ? "Nilai transaksi · estimasi" : "Nilai transaksi · harian"} v={dailyTrading.value === null ? "N/D" : formatValue(dailyTrading.value)} />
           </div>
           <div className="bg-panel-hi px-3 py-2.5">
-            <Stat k="Kapitalisasi pasar" v={formatValue(fresh.marketCap)} />
+            <Stat k="Kapitalisasi pasar" v={formatValue(marketCap)} />
           </div>
         </dl>
       </section>
@@ -155,7 +164,7 @@ export default async function StockPage({ params }: PageProps<"/asset/[ticker]">
       >
         <div className="grid grid-cols-2 gap-4 p-4 sm:grid-cols-3 xl:grid-cols-6">
           <Stat k="Harga terakhir" v={formatPrice(fresh.lastPrice)} />
-          <Stat k="Kapitalisasi pasar" v={formatValue(fresh.marketCap)} />
+          <Stat k="Kapitalisasi pasar" v={formatValue(marketCap)} />
           <Stat k="P/E (historis)" v={formatRatio(details?.quote.trailingPE)} />
           <Stat k="Pendapatan" v={financialValue(details?.financials.totalRevenue, details?.financials.currency)} />
           <Stat k="Laba bersih" v={financialValue(details?.financials.netIncome, details?.financials.currency)} />
