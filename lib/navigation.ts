@@ -6,7 +6,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/watchlist", label: "Watchlist", icon: Star },
   { href: "/top10", label: "Top 10", icon: ListOrdered },
-  { href: "/foreign-flow", label: "Foreign Flow", shortLabel: "Flow", icon: TrendingUp },
+  // Foreign Flow is hidden from the frontend for now (page + data kept).
   { href: "/hot", label: "Hot", icon: Flame },
   { href: "/market", label: "Market", icon: Globe2 },
   { href: "/global", label: "Global", icon: Globe },

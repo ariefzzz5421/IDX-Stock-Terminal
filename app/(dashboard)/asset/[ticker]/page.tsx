@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   Building2,
@@ -17,7 +16,6 @@ import { companySummaryId } from "@/lib/company-summary-id";
 import { Panel } from "@/components/terminal/Panel";
 import { ResizableSplit } from "@/components/terminal/ResizableSplit";
 import { ChartRangeSelector } from "@/components/terminal/ChartRange";
-import { StockDailyFlow } from "@/components/terminal/StockDailyFlow";
 import { getYahooRangeOHLCV } from "@/lib/market-data/yahoo";
 import { CompanyLogo } from "@/components/terminal/CompanyLogo";
 import { WatchlistToggle } from "@/components/terminal/WatchlistToggle";
@@ -125,19 +123,34 @@ export default async function StockPage({ params }: PageProps<"/asset/[ticker]">
           </div>
         </div>
 
-        <dl className="mt-5 grid min-w-0 grid-cols-2 gap-x-5 gap-y-3 border-t border-rule pt-4 sm:grid-cols-4">
-          <Stat k="Penutupan lalu" v={formatPrice(fresh.prevClose)} />
-          <Stat k="Volume · sesi harian" v={dailyTrading.volume === null ? "N/D" : `${new Intl.NumberFormat("id-ID").format(dailyTrading.volume)} lembar`} />
-          <Stat k={dailyTrading.estimatedValue ? "Nilai transaksi · estimasi" : "Nilai transaksi · harian"} v={dailyTrading.value === null ? "N/D" : formatValue(dailyTrading.value)} />
-          <Stat k="Kapitalisasi pasar" v={formatValue(fresh.marketCap)} />
+        <dl className="mt-5 grid min-w-0 grid-cols-2 gap-px border border-rule bg-rule sm:grid-cols-4">
+          <div className="bg-panel-hi px-3 py-2.5">
+            <Stat k="Penutupan lalu" v={formatPrice(fresh.prevClose)} />
+          </div>
+          <div className="bg-panel-hi px-3 py-2.5">
+            <Stat k="Volume · sesi harian" v={dailyTrading.volume === null ? "N/D" : `${new Intl.NumberFormat("id-ID").format(dailyTrading.volume)} lembar`} />
+          </div>
+          <div className="bg-panel-hi px-3 py-2.5">
+            <Stat k={dailyTrading.estimatedValue ? "Nilai transaksi · estimasi" : "Nilai transaksi · harian"} v={dailyTrading.value === null ? "N/D" : formatValue(dailyTrading.value)} />
+          </div>
+          <div className="bg-panel-hi px-3 py-2.5">
+            <Stat k="Kapitalisasi pasar" v={formatValue(fresh.marketCap)} />
+          </div>
         </dl>
       </section>
-      <StockDailyFlow code={code} />
-      <Panel title="Corporate Intelligence" meta="pengumuman perusahaan"><div className="p-4 text-xs text-ink">{intelligence ? <><p className="font-bold text-ink-hi">{intelligence.title}</p><p className="mt-1 text-dim">{intelligence.category.replaceAll("_", " ")} · {intelligence.priority} · {intelligence.status} · {intelligence.publishedAt ? new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeZone: "Asia/Jakarta" }).format(intelligence.publishedAt) : "N/D"}</p><Link href={`/ai-analyst/research/${intelligence.id}`} className="mt-2 inline-block text-cyan hover:underline">Baca riset lengkap →</Link></> : "Belum ada peristiwa material terverifikasi untuk saham ini."}</div></Panel>
+      {/* Foreign Flow (StockDailyFlow) and Corporate Intelligence are hidden
+          from the frontend for now — components, data and queries are kept
+          intact so they can be switched back on. */}
 
       <Panel
         title="Ringkasan Harga & Keuangan"
-        meta={details?.financials.source ? `${details.financials.source} · ${details.financials.currency ?? "mata uang N/D"}` : "Data keuangan publik belum tersedia"}
+        meta={
+          details?.financials.source && !/yahoo/i.test(details.financials.source)
+            ? `${details.financials.source} · ${details.financials.currency ?? "mata uang N/D"}`
+            : details?.financials.source
+              ? (details.financials.currency ?? "mata uang N/D")
+              : "Data keuangan publik belum tersedia"
+        }
         bodyClassName=""
       >
         <div className="grid grid-cols-2 gap-4 p-4 sm:grid-cols-3 xl:grid-cols-6">
@@ -162,7 +175,7 @@ export default async function StockPage({ params }: PageProps<"/asset/[ticker]">
           <Panel
             title="Grafik"
             className="h-full"
-            meta="Yahoo Finance · delayed"
+            meta="Tertunda"
             bodyClassName="min-h-[25rem]"
           >
             <ChartRangeSelector key={code} code={code} initialCandles={candles} />
@@ -172,7 +185,7 @@ export default async function StockPage({ params }: PageProps<"/asset/[ticker]">
           <Panel
             title="Bid / Offer Terbaik"
             className="h-full scroll-mt-3"
-            meta={details?.orderBook.source ? `${details.orderBook.source} · snapshot` : "tidak tersedia"}
+            meta={details?.orderBook.source && !/yahoo/i.test(details.orderBook.source) ? `${details.orderBook.source} · snapshot` : details?.orderBook.source ? "snapshot" : "tidak tersedia"}
             bodyClassName=""
           >
             <div id="orderbook" className="scroll-mt-28 p-4">
@@ -192,7 +205,7 @@ export default async function StockPage({ params }: PageProps<"/asset/[ticker]">
               </div>
               <p className="mt-3 text-micro leading-relaxed text-dim">
                 {details?.orderBook.source
-                  ? `Best bid/offer dari ${details.orderBook.source}, data tertunda; bukan kedalaman pasar real-time.${details.orderBook.asOf ? ` Tanggal perdagangan ${details.orderBook.asOf}.` : ""}`
+                  ? `Best bid/offer ${/yahoo/i.test(details.orderBook.source) ? "dari sumber terhubung" : `dari ${details.orderBook.source}`}, data tertunda; bukan kedalaman pasar real-time.${details.orderBook.asOf ? ` Tanggal perdagangan ${details.orderBook.asOf}.` : ""}`
                   : "Bid/offer valid tidak tersedia dari sumber terhubung. N/D berarti tidak diketahui, bukan antrean kosong."}
               </p>
 

@@ -72,7 +72,7 @@ export default async function RingkasanSahamPage({
     <p className="border-y border-rule bg-panel-hi px-4 py-3 text-xs leading-5 text-ink sm:px-6">
       <strong className="text-amber">{available ? "BEI EOD tersedia" : "BEI EOD belum tersedia"}</strong>
       {" · "}Tanggal yang ditampilkan adalah tanggal data perdagangan, bukan waktu server mengambilnya.
-      Data intraday TradingView/Yahoo dapat berbeda karena delay, cakupan sesi/pasar, dan pembulatan.
+      Data intraday dapat berbeda karena delay, cakupan sesi/pasar, dan pembulatan.
       Jangan membandingkan snapshot intraday dengan EOD berbeda tanggal sebagai data serentak.
     </p>
     {!available ? <section className="p-6 text-sm leading-6 text-ink">

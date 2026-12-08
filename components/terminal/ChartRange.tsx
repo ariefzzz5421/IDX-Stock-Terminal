@@ -45,7 +45,7 @@ export function ChartRangeSelector({ code, initialCandles }: { code: string; ini
 
   return <div className="min-w-0">
     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule px-3 py-2">
-      <p className="min-w-0 text-micro text-dim">Yahoo Finance · tertunda · {loading ? "Memuat…" : `${candles.length} batang`}</p>
+      <p className="min-w-0 text-micro text-dim">Tertunda · {loading ? "Memuat…" : `${candles.length} batang`}</p>
       <label className="flex min-w-0 items-center gap-2 text-micro text-dim">Time frame
         <select value={range} onChange={(event) => {
           const next = event.target.value as ChartRange;

@@ -280,7 +280,7 @@ export function SejarahExplorer({ points, events }: { points: IhsgPoint[]; event
         <div ref={containerRef} className="h-[380px] w-full sm:h-[460px]" />
       ) : (
         <p className="px-4 py-10 text-sm leading-relaxed text-dim">
-          Seri bulanan IHSG dari Yahoo Finance tidak dapat dimuat saat ini — linimasa peristiwa tetap tersedia di bawah.
+          Seri bulanan IHSG tidak dapat dimuat saat ini — linimasa peristiwa tetap tersedia di bawah.
         </p>
       )}
 

@@ -156,7 +156,7 @@ export function GlobalStockBoard({ rows }: { rows: GlobalStock[] }) {
   if (rows.length === 0) {
     return (
       <p className="p-4 text-sm leading-relaxed text-dim">
-        Global quote feed unavailable — Yahoo Finance returned no market-cap data for the tracked
+        Global quote feed unavailable — the feed returned no market-cap data for the tracked
         universe. Nothing is shown rather than estimated.
       </p>
     );

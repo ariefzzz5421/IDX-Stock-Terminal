@@ -60,7 +60,7 @@ export function IpoPerfChart({ points, ipoPrice }: { points: PerfPoint[]; ipoPri
   }, [points, ipoPrice]);
 
   if (points.length === 0) {
-    return <p className="px-4 py-8 text-sm text-dim">Seri harga sejak listing tidak tersedia dari Yahoo Finance.</p>;
+    return <p className="px-4 py-8 text-sm text-dim">Seri harga sejak listing tidak tersedia.</p>;
   }
   return <div ref={containerRef} className="h-[280px] w-full sm:h-[320px]" />;
 }
