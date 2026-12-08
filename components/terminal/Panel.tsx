@@ -7,6 +7,7 @@ export function Panel({
   children,
   className = "",
   headerClassName = "",
+  titleClassName = "",
   bodyClassName = "overflow-auto",
 }: {
   title: string;
@@ -14,12 +15,13 @@ export function Panel({
   children: ReactNode;
   className?: string;
   headerClassName?: string;
+  titleClassName?: string;
   bodyClassName?: string;
 }) {
   return (
     <section className={`flex min-h-0 min-w-0 flex-col bg-panel ${className}`}>
       <header className={`flex flex-none items-center gap-3 border-b border-rule bg-panel-hi px-4 py-2.5 ${headerClassName}`}>
-        <h2 className="shrink-0 whitespace-nowrap font-display text-micro font-bold uppercase tracking-[0.16em] text-amber">
+        <h2 className={`shrink-0 whitespace-nowrap font-display text-micro font-bold uppercase tracking-[0.16em] text-amber ${titleClassName}`}>
           {title}
         </h2>
         {meta && (

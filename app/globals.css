@@ -299,3 +299,17 @@ html[data-idx-splash="skip"] .idx-opening { display: none; }
   .idx-opening { animation: none; opacity: 0; visibility: hidden; pointer-events: none; }
   .idx-opening-brand,.idx-opening-halo,.idx-opening-rule span,.idx-opening-mark::after { animation: none; }
 }
+
+/* Hatched (arsir) frame marking the history panels, so they read as
+   archival sections at a glance: diagonal amber stripes on a dark band. */
+.arsir-frame {
+  padding: 5px;
+  background-color: #14100a;
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgb(255 196 107 / 0.85) 0,
+    rgb(255 196 107 / 0.85) 2px,
+    transparent 2px,
+    transparent 9px
+  );
+}
