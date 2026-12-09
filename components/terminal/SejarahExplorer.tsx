@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
   AreaSeries,
   PriceScaleMode,
@@ -84,22 +84,33 @@ export function SejarahExplorer({ points, events }: { points: IhsgPoint[]; event
   const [scale, setScale] = useState<"linear" | "log">("linear");
   const [selected, setSelected] = useState<number | null>(null);
   const [hover, setHover] = useState<IhsgPoint | null>(null);
+  /* Floating card that follows the crosshair (scrub) — the Crypto Bros
+   * /moment pattern: title + date + level right at the marker. */
+  const [hoverTip, setHoverTip] = useState<{ x: number; y: number; time: string; value: number } | null>(null);
+  /* Same card, pinned to the selected event's marker when not scrubbing. */
+  const [pinnedTip, setPinnedTip] = useState<{ x: number; y: number; eventIdx: number } | null>(null);
+  const selectedRef = useRef<number | null>(null);
+  const pinnedUpdaterRef = useRef<(() => void) | null>(null);
 
   const lastPoint = points[points.length - 1] ?? null;
   const selectedEvent = selected != null ? events[selected] : null;
 
   const markers = useMemo<SeriesMarker<Time>[]>(
     () =>
-      events
-        .filter((event) => event.markerTime != null && activeCats[event.category])
-        .map((event) => ({
-          time: event.markerTime as Time,
-          position: "inBar" as const,
-          shape: "circle" as const,
-          color: CATEGORY_COLORS[event.category],
-          size: 1.6,
-        })),
-    [events, activeCats],
+      events.flatMap((event, idx) =>
+        event.markerTime != null && activeCats[event.category]
+          ? [
+              {
+                time: event.markerTime as Time,
+                position: "inBar" as const,
+                shape: "circle" as const,
+                color: CATEGORY_COLORS[event.category],
+                size: idx === selected ? 2.6 : 1.6,
+              },
+            ]
+          : [],
+      ),
+    [events, activeCats, selected],
   );
 
   /* Chart lifecycle: created once for the loaded series. */
@@ -114,6 +125,12 @@ export function SejarahExplorer({ points, events }: { points: IhsgPoint[]; event
       timeScale: { borderColor: palette.grid, timeVisible: false, secondsVisible: false },
       crosshair: { vertLine: { color: palette.cyan, labelBackgroundColor: palette.cyan }, horzLine: { color: palette.cyan, labelBackgroundColor: palette.cyan } },
       autoSize: true,
+      /* Scrub pattern: a one-finger horizontal drag on touch moves the
+       * crosshair along the line instead of panning, so the floating card
+       * can be dragged left/right across events. Desktop keeps drag-pan;
+       * wheel + pinch zoom stay available on both. */
+      handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: false, vertTouchDrag: false },
+      handleScale: { mouseWheel: true, pinch: true, axisPressedMouseMove: true, axisDoubleClickReset: true },
     });
     const series = chart.addSeries(AreaSeries, {
       lineColor: palette.cyan,
@@ -131,8 +148,42 @@ export function SejarahExplorer({ points, events }: { points: IhsgPoint[]; event
 
     chart.subscribeCrosshairMove((param) => {
       const data = param.seriesData?.get(series) as { time: Time; value: number } | undefined;
-      setHover(data ? { time: timeToIso(data.time), value: data.value } : null);
+      if (!data || !param.point) {
+        setHover(null);
+        setHoverTip(null);
+        return;
+      }
+      const iso = timeToIso(data.time);
+      setHover({ time: iso, value: data.value });
+      const x = chart.timeScale().timeToCoordinate(data.time) ?? param.point.x;
+      const y = series.priceToCoordinate(data.value) ?? param.point.y;
+      setHoverTip({ x, y, time: iso, value: data.value });
     });
+
+    /* Keep the pinned card glued to the selected event's marker while the
+     * visible range moves (zoom, pan, focusEvent). */
+    const updatePinned = () => {
+      const idx = selectedRef.current;
+      const event = idx != null ? events[idx] : null;
+      if (!event?.markerTime) {
+        setPinnedTip(null);
+        return;
+      }
+      const point = points.find((p) => p.time.slice(0, 7) === event.markerTime!.slice(0, 7));
+      if (!point) {
+        setPinnedTip(null);
+        return;
+      }
+      const x = chart.timeScale().timeToCoordinate(point.time as Time);
+      const y = series.priceToCoordinate(point.value);
+      if (x == null || y == null || x < -12 || x > container.clientWidth + 12) {
+        setPinnedTip(null);
+        return;
+      }
+      setPinnedTip({ x, y, eventIdx: idx! });
+    };
+    pinnedUpdaterRef.current = updatePinned;
+    chart.timeScale().subscribeVisibleLogicalRangeChange(updatePinned);
     chart.subscribeClick((param) => {
       if (!param.time) return;
       const clicked = timeToIso(param.time);
@@ -156,6 +207,7 @@ export function SejarahExplorer({ points, events }: { points: IhsgPoint[]; event
       chartRef.current = null;
       seriesRef.current = null;
       markersRef.current = null;
+      pinnedUpdaterRef.current = null;
     };
     // Events are static props; the chart is built once from the series.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -165,6 +217,12 @@ export function SejarahExplorer({ points, events }: { points: IhsgPoint[]; event
   useLayoutEffect(() => {
     markersRef.current?.setMarkers(markers);
   }, [markers]);
+
+  /* Selection changes reposition the pinned card. */
+  useLayoutEffect(() => {
+    selectedRef.current = selected;
+    pinnedUpdaterRef.current?.();
+  }, [selected]);
 
   /* Linear / log price scale. */
   useLayoutEffect(() => {
@@ -211,6 +269,48 @@ export function SejarahExplorer({ points, events }: { points: IhsgPoint[]; event
   const toggleCat = (cat: HistoryCategory) =>
     setActiveCats((prev) => ({ ...prev, [cat]: !prev[cat] }));
   const allOn = CATEGORIES.every((cat) => activeCats[cat]);
+
+  /** Position a floating card beside a chart point, flipping sides near the
+   * container edges so it never spills outside the chart. */
+  const tipStyle = (x: number, y: number): CSSProperties => {
+    const width = containerRef.current?.clientWidth ?? 0;
+    const flipX = width > 0 && x > width * 0.56;
+    const flipY = y < 96;
+    return {
+      left: x,
+      top: y,
+      transform: `translate(${flipX ? "calc(-100% - 12px)" : "12px"}, ${flipY ? "14px" : "calc(-100% - 14px)"})`,
+    };
+  };
+
+  const tipCard = (event: SejarahEventView | null, time: string, value: number, pinned: boolean) => (
+    <div
+      className={`pointer-events-none absolute z-10 w-60 max-w-[calc(100%-16px)] border bg-panel-hi px-3 py-2 shadow-xl ${
+        pinned ? "border-amber/70" : "border-rule"
+      }`}
+      style={tipStyle(
+        pinned && pinnedTip ? pinnedTip.x : (hoverTip?.x ?? 0),
+        pinned && pinnedTip ? pinnedTip.y : (hoverTip?.y ?? 0),
+      )}
+    >
+      {event ? (
+        <>
+          <p className="flex items-start gap-1.5 text-xs font-bold leading-snug text-ink-hi">
+            <span className="mt-1 h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: CATEGORY_COLORS[event.category] }} aria-hidden="true" />
+            <span className="line-clamp-2">{event.title}</span>
+          </p>
+          <p className="mt-1 text-[11px] tabular-nums text-dim">
+            {fmtDate(event.date)} · {fmtLevel(event.ihsg ?? event.monthValue)}
+          </p>
+        </>
+      ) : (
+        <>
+          <p className="text-xs font-bold text-ink-hi">{fmtMonth(time)}</p>
+          <p className="mt-0.5 text-[11px] tabular-nums text-dim">Penutupan {fmtLevel(value)}</p>
+        </>
+      )}
+    </div>
+  );
 
   const detailLevel = (event: SejarahEventView): { label: string; value: string } => {
     if (event.ihsg != null) return { label: "IHSG saat itu", value: fmtLevel(event.ihsg) };
@@ -275,9 +375,23 @@ export function SejarahExplorer({ points, events }: { points: IhsgPoint[]; event
         )}
       </p>
 
-      {/* Chart */}
+      {/* Chart + floating scrub/selection cards */}
       {points.length > 0 ? (
-        <div ref={containerRef} className="h-[380px] w-full sm:h-[460px]" />
+        <div className="relative">
+          <div ref={containerRef} className="h-[380px] w-full sm:h-[460px]" />
+          {hoverTip
+            ? tipCard(
+                events.find(
+                  (event) => event.markerTime != null && event.markerTime.slice(0, 7) === hoverTip.time.slice(0, 7),
+                ) ?? null,
+                hoverTip.time,
+                hoverTip.value,
+                false,
+              )
+            : pinnedTip && events[pinnedTip.eventIdx]
+              ? tipCard(events[pinnedTip.eventIdx], "", 0, true)
+              : null}
+        </div>
       ) : (
         <p className="px-4 py-10 text-sm leading-relaxed text-dim">
           Seri bulanan IHSG tidak dapat dimuat saat ini — linimasa peristiwa tetap tersedia di bawah.
@@ -315,7 +429,7 @@ export function SejarahExplorer({ points, events }: { points: IhsgPoint[]; event
           </article>
         ) : (
           <p className="mt-4 text-sm leading-relaxed text-dim">
-            {points.length} penutupan bulanan · {points.length ? `${fmtMonth(points[0].time)} – ${fmtMonth(lastPoint!.time)}` : ""} · Klik titik berwarna pada grafik, pakai Prev/Next, atau pilih peristiwa di linimasa untuk melihat ceritanya.
+            {points.length} penutupan bulanan · {points.length ? `${fmtMonth(points[0].time)} – ${fmtMonth(lastPoint!.time)}` : ""} · Geser jari atau kursor di sepanjang grafik untuk menelusuri nilai dan peristiwa, klik titik berwarna untuk detailnya, atau pakai Prev/Next dan linimasa di bawah.
           </p>
         )}
       </div>
