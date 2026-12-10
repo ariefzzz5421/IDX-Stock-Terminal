@@ -113,12 +113,12 @@ export function EIpoBoard({ rows, lockYear = false }: { rows: PastIpoRow[]; lock
               </thead>
               <tbody>
                 {filtered.map((ipo) => (
-                  <tr key={ipo.ticker} className="border-b border-rule/60 transition-colors last:border-0 hover:bg-panel-hi">
+                  <tr key={ipo.ticker} className="relative cursor-pointer border-b border-rule/60 transition-colors last:border-0 hover:bg-panel-hi">
                     <td className="px-4 py-2.5">
                       <span className="flex min-w-0 items-center gap-2.5">
                         <CompanyLogo code={ipo.ticker} size="sm" />
                         <span className="min-w-0">
-                          <Link href={`/e-ipo/${ipo.ticker}`} className="font-display text-sm font-bold tracking-wide text-cyan hover:underline">
+                          <Link href={`/e-ipo/${ipo.ticker}`} aria-label={`Detail IPO ${ipo.ticker}`} className="font-display text-sm font-bold tracking-wide text-cyan after:absolute after:inset-0 hover:underline">
                             {ipo.ticker}
                           </Link>
                           <span className="block max-w-72 truncate text-[11px] text-dim" title={ipo.company}>{ipo.company}</span>
@@ -143,13 +143,11 @@ export function EIpoBoard({ rows, lockYear = false }: { rows: PastIpoRow[]; lock
 
           <div className="flex flex-col lg:hidden">
             {filtered.map((ipo) => (
-              <article key={ipo.ticker} className="border-b border-rule/60 px-4 py-3 last:border-0">
+              <Link key={ipo.ticker} href={`/e-ipo/${ipo.ticker}`} aria-label={`Detail IPO ${ipo.ticker}`} className="block border-b border-rule/60 px-4 py-3 transition-colors last:border-0 active:bg-panel-hi">
                 <div className="flex items-center gap-2.5">
                   <CompanyLogo code={ipo.ticker} size="md" />
                   <div className="min-w-0 flex-1">
-                    <Link href={`/e-ipo/${ipo.ticker}`} className="font-display text-base font-bold tracking-wide text-cyan hover:underline">
-                      {ipo.ticker}
-                    </Link>
+                    <span className="font-display text-base font-bold tracking-wide text-cyan">{ipo.ticker}</span>
                     <p className="truncate text-[11px] text-dim" title={ipo.company}>{ipo.company}</p>
                   </div>
                   <div className="text-right">
@@ -162,7 +160,7 @@ export function EIpoBoard({ rows, lockYear = false }: { rows: PastIpoRow[]; lock
                   <div><dt className="uppercase tracking-wide text-dim">Harga IPO</dt><dd className="mt-0.5 tabular-nums text-ink">{formatPrice(ipo.ipoPrice)}</dd></div>
                   <div><dt className="uppercase tracking-wide text-dim">Dana</dt><dd className="mt-0.5 tabular-nums text-ink">{fmtProceeds(ipo.proceeds)}</dd></div>
                 </dl>
-              </article>
+              </Link>
             ))}
           </div>
         </>
