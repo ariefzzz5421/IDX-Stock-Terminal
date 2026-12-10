@@ -82,7 +82,7 @@ export function marketNewsEmbed(source:NewsSource){
    // One topic per row with a blank line between topics so fields breathe.
    fields:[
      {name:"🏢 Emiten",value:emitenValue+"\n\u200b",inline:false},
-     {name:"📰 Sumber",value:sourceSymbol(source)+" "+clean(source.adapter,90)+"\n\u200b",inline:false},
+     {name:"📰 Sumber",value:sourceSymbol(source)+" "+clean(source.adapter,90)+" · [link]("+href+")"+"\n\u200b",inline:false},
      {name:"📅 Tanggal publikasi",value:sourceDate+"\n\u200b",inline:false},
      {name:"🔗 Artikel / dokumen",value:"[Buka sumber asli]("+href+")",inline:false},
    ],
