@@ -77,6 +77,7 @@ export default async function DashboardPage() {
                 { id: "losers", label: "Top Losers", rows: hasSnapshot ? snapshot.losers : losers },
                 { id: "best-pe", label: "Best PE Ratio", rows: hasSnapshot ? snapshot.bestPe : [], metric: "pe" },
                 { id: "most-profitable", label: "Most Profitable Company", rows: hasSnapshot ? snapshot.mostProfitable : [], metric: "profit" },
+                { id: "best-earnings", label: "Best Earnings (EPS)", rows: hasSnapshot ? snapshot.bestEarnings : [], metric: "eps" },
               ]}
             />
           </Panel>

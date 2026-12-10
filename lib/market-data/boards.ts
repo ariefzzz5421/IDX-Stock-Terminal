@@ -19,6 +19,7 @@ function asRow(stock: TrendingStock): StockRow {
     marketCap: stock.marketCap,
     peRatio: stock.peRatio ?? null,
     netIncome: stock.netIncome ?? null,
+    eps: stock.eps ?? null,
     marketStatus: indicativeLimitStatus(stock.code, stock.lastPrice, stock.changes.day),
   };
 }
@@ -49,6 +50,8 @@ export function snapshotBoards(activity: MarketActivity) {
       .sort((a, b) => (a.peRatio ?? 0) - (b.peRatio ?? 0)),
     mostProfitable: rows.filter((row) => row.netIncome != null && row.netIncome > 0)
       .sort((a, b) => (b.netIncome ?? 0) - (a.netIncome ?? 0)),
+    bestEarnings: rows.filter((row) => row.eps != null && row.eps > 0)
+      .sort((a, b) => (b.eps ?? 0) - (a.eps ?? 0)),
     active: byTurnover,
     activeByVolume: byVolume,
     hot: byTurnover.slice(0, 120)

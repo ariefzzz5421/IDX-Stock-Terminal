@@ -8,7 +8,7 @@ export type BoardCategory = {
   id: string;
   label: string;
   rows: StockRow[];
-  metric?: "mcap" | "pe" | "profit";
+  metric?: "mcap" | "pe" | "profit" | "eps";
 };
 
 /** Category dropdown board with Show more (10 → 30). New categories can be

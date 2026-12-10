@@ -23,6 +23,7 @@ export type StockRow = {
   marketCap: number | null;
   peRatio?: number | null;
   netIncome?: number | null;
+  eps?: number | null;
   /** Distinguish provider turnover from old cached/derived values. */
   valueSource?: "reported" | "estimated" | "unverified";
   marketStatus?: "ARA_INDICATIVE" | "ARB_INDICATIVE" | "SUSPEND_CONFIRMED" | null;
@@ -82,11 +83,11 @@ export function StockTable({
   showDailyValue?: boolean;
   /** Headline metric under the issuer name. Volume/Value stay hidden until
    * a verified market-data API key is installed. */
-  metric?: "mcap" | "pe" | "profit";
+  metric?: "mcap" | "pe" | "profit" | "eps";
 }) {
   if (rows.length === 0) return <p className="p-4 text-sm leading-relaxed text-dim">{emptyMessage}</p>;
 
-  const extraLabel = metric === "pe" ? "P/E" : metric === "profit" ? (language === "id" ? "Laba bersih" : "Net income") : language === "id" ? "Kap. pasar" : "Mkt cap";
+  const extraLabel = metric === "pe" ? "P/E" : metric === "eps" ? "EPS (Rp)" : metric === "profit" ? (language === "id" ? "Laba bersih" : "Net income") : language === "id" ? "Kap. pasar" : "Mkt cap";
 
   return (
     <div className="@container/stocktable min-w-0 w-full overflow-hidden">
@@ -108,6 +109,8 @@ export function StockTable({
                 <dl className="mt-2 space-y-1">
                   {metric === "pe" ? (
                     <MobileMetric label="P/E">{row.peRatio != null ? `${row.peRatio.toLocaleString("id-ID", { maximumFractionDigits: 2 })}x` : "—"}</MobileMetric>
+                  ) : metric === "eps" ? (
+                    <MobileMetric label="EPS">{row.eps != null ? `Rp ${row.eps.toLocaleString("id-ID", { maximumFractionDigits: 2 })}` : "—"}</MobileMetric>
                   ) : metric === "profit" ? (
                     <MobileMetric label="Laba">{formatValue(row.netIncome)}</MobileMetric>
                   ) : (
@@ -161,7 +164,9 @@ export function StockTable({
                 <td className="p-0 text-right text-xs tabular-nums text-dim"><Link href={"/asset/" + row.code} className="block px-3 py-3">
                   {metric === "pe"
                     ? row.peRatio != null ? `${row.peRatio.toLocaleString("id-ID", { maximumFractionDigits: 2 })}x` : "—"
-                    : metric === "profit" ? formatValue(row.netIncome) : formatValue(row.marketCap)}
+                    : metric === "eps"
+                      ? row.eps != null ? row.eps.toLocaleString("id-ID", { maximumFractionDigits: 2 }) : "—"
+                      : metric === "profit" ? formatValue(row.netIncome) : formatValue(row.marketCap)}
                 </Link></td>
                 {showDailyValue && (
                   <td className="p-0 text-right text-xs tabular-nums text-dim"><Link href={"/asset/" + row.code} className="block px-3 py-3">{formatCompactMarketCap(row.marketCap)}</Link></td>
