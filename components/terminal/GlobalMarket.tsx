@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { GlobalLogo } from "./GlobalLogo";
+import { slugForSymbol } from "@/lib/global-assets";
 import type { GlobalIndex, GlobalStock } from "@/lib/market-data/global";
 
 /**
@@ -87,7 +89,7 @@ export function GlobalIndexCard({ index }: { index: GlobalIndex }) {
   const tone = index.changePct == null || index.changePct === 0 ? "flat" : index.changePct > 0 ? "up" : "down";
 
   return (
-    <article className="group flex min-w-0 flex-col gap-2.5 bg-panel px-4 py-3.5 transition-colors hover:bg-panel-hi">
+    <Link href={`/global/${slugForSymbol(index.symbol) ?? ""}`} className="group flex min-w-0 flex-col gap-2.5 bg-panel px-4 py-3.5 transition-colors hover:bg-panel-hi">
       <div className="flex min-w-0 items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 className="truncate font-display text-sm font-bold tracking-wide text-ink-hi">
@@ -137,7 +139,7 @@ export function GlobalIndexCard({ index }: { index: GlobalIndex }) {
           <span className="tabular-nums">{index.city} {index.session.localTime}</span>
         </p>
       </div>
-    </article>
+    </Link>
   );
 }
 
@@ -176,9 +178,9 @@ export function GlobalStockBoard({ rows }: { rows: GlobalStock[] }) {
                 <GlobalLogo code={stock.ticker} logoUrl={stock.logoUrl} size="md" />
               </span>
               <div className="min-w-0">
-                <strong className="font-display text-base font-bold tracking-[0.035em] text-ink-hi">
+                <Link href={`/global/${slugForSymbol(stock.ticker) ?? ""}`} className="font-display text-base font-bold tracking-[0.035em] text-ink-hi hover:text-amber">
                   {stock.ticker}
-                </strong>
+                </Link>
                 <p className="mt-0.5 line-clamp-2 break-words text-[11px] leading-4 text-ink" title={stock.name}>
                   {stock.name}
                 </p>
@@ -230,9 +232,9 @@ export function GlobalStockBoard({ rows }: { rows: GlobalStock[] }) {
                   <span className="flex min-w-0 items-center gap-2.5">
                     <GlobalLogo code={stock.ticker} logoUrl={stock.logoUrl} />
                     <span className="flex min-w-0 flex-col gap-1 leading-tight">
-                      <span className="flex flex-wrap items-center gap-1.5 font-bold tracking-wide text-ink-hi">
+                      <Link href={`/global/${slugForSymbol(stock.ticker) ?? ""}`} className="flex flex-wrap items-center gap-1.5 font-bold tracking-wide text-ink-hi hover:text-amber">
                         {stock.ticker}
-                      </span>
+                      </Link>
                       <span className="truncate text-micro text-ink" title={stock.name}>{stock.name}</span>
                     </span>
                   </span>
