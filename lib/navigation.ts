@@ -10,6 +10,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/hot", label: "Hot", icon: Flame },
   { href: "/market", label: "Market", icon: Globe2 },
   { href: "/global", label: "Global", icon: Globe },
+  { href: "/gdp", label: "GDP", icon: Landmark },
   { href: "/e-ipo", label: "E-IPO", shortLabel: "IPO", icon: Rocket },
   { href: "/overview", label: "Overview", shortLabel: "Overview", icon: Network },
   { href: "/free-float", label: "Free Float", shortLabel: "Float", icon: ChartNoAxesCombined },
