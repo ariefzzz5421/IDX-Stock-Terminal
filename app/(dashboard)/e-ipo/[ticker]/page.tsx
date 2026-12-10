@@ -7,9 +7,11 @@ import { CompanyLogo } from "@/components/terminal/CompanyLogo";
 import { ProceedsDonut } from "@/components/terminal/ProceedsDonut";
 import { IpoPerfChart } from "@/components/terminal/IpoPerfChart";
 import { fmtDate, fmtPctCapital, fmtProceeds, fmtShares } from "@/components/terminal/EIpo";
+import { Download, FileText } from "lucide-react";
 import {
   COMPANY_SUMMARIES,
   OFFERING_DETAILS,
+  PROSPECTUS_DOCS,
   YEAR_SOURCES,
   YEAR_SUMMARIES,
   findPastIpo,
@@ -70,9 +72,31 @@ function OfferingFields({ detail, children }: { detail: OfferingDetail | null; c
   );
 }
 
-function SourcesPanel({ sources }: { sources: string[] }) {
+function SourcesPanel({ sources, ticker }: { sources: string[]; ticker?: string }) {
+  const docs = ticker ? PROSPECTUS_DOCS[ticker] : undefined;
   return (
-    <Panel title="Sumber" bodyClassName="px-4 py-3">
+    <Panel title="Dokumen & Sumber" meta={docs ? "PDF resmi e-ipo.co.id" : undefined} bodyClassName="px-4 py-3">
+      {docs ? (
+        <div className="mb-3 flex flex-col gap-2">
+          {docs.map((doc) => (
+            <a
+              key={doc.href}
+              href={doc.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              download
+              className="flex items-center gap-3 border border-rule bg-panel-hi px-3 py-2.5 transition-colors hover:border-amber"
+            >
+              <FileText aria-hidden="true" className="h-5 w-5 shrink-0 text-amber" />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-bold text-ink-hi">{doc.label}</span>
+                <span className="block text-[11px] text-dim">PDF · e-ipo.co.id</span>
+              </span>
+              <Download aria-hidden="true" className="h-4 w-4 shrink-0 text-cyan" />
+            </a>
+          ))}
+        </div>
+      ) : null}
       <ul className="flex flex-col gap-1">
         {sources.map((source) => (
           <li key={source} className="text-xs leading-relaxed text-dim">· {source}</li>
@@ -201,7 +225,7 @@ async function PastDetail({ ipo }: { ipo: PastIpo }) {
         <IpoPerfChart points={performance.points} ipoPrice={ipo.ipoPrice} />
       </Panel>
 
-      <SourcesPanel sources={detail ? detail.sources : [YEAR_SOURCES[year] ?? "Dataset E-IPO IDX Terminal"]} />
+      <SourcesPanel ticker={code} sources={detail ? detail.sources : [YEAR_SOURCES[year] ?? "Dataset E-IPO IDX Terminal"]} />
     </div>
   );
 }
@@ -266,7 +290,7 @@ async function UpcomingDetail({ ipo }: { ipo: UpcomingIpo }) {
 
       {detail ? <UsesPanel detail={detail} /> : null}
 
-      <SourcesPanel sources={detail ? detail.sources : ["e-ipo.co.id"]} />
+      <SourcesPanel ticker={code} sources={detail ? detail.sources : ["e-ipo.co.id"]} />
     </div>
   );
 }

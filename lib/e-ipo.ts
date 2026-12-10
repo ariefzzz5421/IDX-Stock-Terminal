@@ -220,6 +220,21 @@ export const EIPO_ABOUT = {
 /* Prospectus breakdowns + company summaries (2026 cohort)             */
 /* ------------------------------------------------------------------ */
 
+/** Official offering documents on e-ipo.co.id (verified document ids). */
+export type ProspectusDoc = { label: string; href: string };
+export const PROSPECTUS_DOCS: Record<string, ProspectusDoc[]> = {
+  ANDA: [
+    { label: "Prospektus", href: "https://e-ipo.co.id/pipeline/get-propectus-file?id=356&type=" },
+    { label: "Ringkasan Prospektus", href: "https://e-ipo.co.id/pipeline/get-propectus-file?id=356&type=summary" },
+    { label: "Informasi Tambahan Prospektus Ringkas", href: "https://e-ipo.co.id/pipeline/get-additional-info?id=356" },
+  ],
+  BUAT: [
+    { label: "Prospektus", href: "https://e-ipo.co.id/pipeline/get-propectus-file?id=357&type=" },
+    { label: "Ringkasan Prospektus", href: "https://e-ipo.co.id/pipeline/get-propectus-file?id=357&type=summary" },
+    { label: "Informasi Tambahan Prospektus Ringkas", href: "https://e-ipo.co.id/pipeline/get-additional-info?id=357" },
+  ],
+};
+
 export const OFFERING_DETAILS: Record<string, OfferingDetail> = {
   BUAT: {
     pctCapital: 25.02, newShares: 534000000, divestmentShares: null, divestmentNote: null,
