@@ -37,6 +37,7 @@ export function ProfileForm(props: Props) {
   const [passwordBusy, setPasswordBusy] = useState(false);
   const [passwordStatus, setPasswordStatus] = useState<{ kind: "error" | "ok"; text: string } | null>(null);
   const [shake, setShake] = useState(false);
+  const [passwordDone, setPasswordDone] = useState(false);
 
   async function changePassword(event: FormEvent) {
     event.preventDefault();
@@ -64,7 +65,9 @@ export function ProfileForm(props: Props) {
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
-      setPasswordStatus({ kind: "ok", text: language === "id" ? "Password berhasil diganti." : "Password changed." });
+      setPasswordStatus(null);
+      setSecurityOpen(false);
+      setPasswordDone(true);
     } catch {
       setPasswordStatus({ kind: "error", text: language === "id" ? "Jaringan bermasalah, coba lagi." : "Network error, try again." });
     } finally {
@@ -153,36 +156,65 @@ export function ProfileForm(props: Props) {
               <span className="text-xs text-dim">{language === "id" ? "Ganti password" : "Change password"}</span><ChevronRight className={`h-4 w-4 text-dim transition-transform ${securityOpen ? "rotate-90" : ""}`} aria-hidden="true" />
             </button>
             {securityOpen && (
-              <form onSubmit={changePassword} className={`space-y-3 px-4 pb-4 ${shake ? "animate-[shake_0.35s_ease]" : ""}`}>
-                <style>{`@keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-4px); } }`}</style>
-                {[
-                  { label: language === "id" ? "Password saat ini" : "Current password", value: currentPassword, set: setCurrentPassword, autoComplete: "current-password" },
-                  { label: language === "id" ? "Password baru" : "New password", value: newPassword, set: setNewPassword, autoComplete: "new-password" },
-                  { label: language === "id" ? "Konfirmasi password baru" : "Confirm new password", value: confirmPassword, set: setConfirmPassword, autoComplete: "new-password" },
-                ].map((field) => (
-                  <label key={field.label} className="block">
-                    <span className="mb-1 block text-micro font-bold uppercase tracking-[0.1em] text-dim">{field.label}</span>
-                    <span className="relative block">
-                      <input
-                        type={showPasswords ? "text" : "password"}
-                        value={field.value}
-                        onChange={(e) => field.set(e.target.value)}
-                        autoComplete={field.autoComplete}
-                        required
-                        className="min-h-11 w-full border border-rule bg-panel px-3 pr-11 text-sm text-ink outline-none transition-colors placeholder:text-dim hover:border-dim focus:border-amber"
-                      />
-                      <button type="button" onClick={() => setShowPasswords(!showPasswords)} aria-label={showPasswords ? "Sembunyikan password" : "Tampilkan password"} className="absolute right-1 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center text-dim hover:text-amber">
-                        {showPasswords ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+              <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/70 sm:items-center" onMouseDown={(event) => { if (event.target === event.currentTarget) setSecurityOpen(false); }} onKeyDown={(event) => { if (event.key === "Escape") setSecurityOpen(false); }}>
+                <form onSubmit={changePassword} role="dialog" aria-modal="true" aria-label={language === "id" ? "Keamanan — ganti password" : "Security — change password"} className={`max-h-[90dvh] w-full max-w-md overflow-y-auto border border-rule-hi bg-panel shadow-2xl sm:max-h-[85dvh] ${shake ? "animate-[shake_0.35s_ease]" : ""}`}>
+                  <style>{`@keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-4px); } }`}</style>
+                  <div className="flex items-center justify-between border-b border-rule px-4 py-3">
+                    <h2 className="flex items-center gap-2 font-display text-sm font-bold text-ink-hi"><ShieldCheck className="h-4 w-4 text-amber" aria-hidden="true" />{language === "id" ? "Keamanan" : "Security"}</h2>
+                    <button type="button" onClick={() => setSecurityOpen(false)} aria-label="Tutup" className="grid h-10 w-10 place-items-center text-dim hover:text-ink-hi"><X className="h-5 w-5" /></button>
+                  </div>
+                  <div className="space-y-3 p-4 sm:p-5">
+                    <p className="text-xs text-dim">{language === "id" ? "Ganti password akunmu. Sesi login saat ini tetap berjalan." : "Change your account password. Your current session stays signed in."}</p>
+                    {[
+                      { label: language === "id" ? "Password saat ini" : "Current password", value: currentPassword, set: setCurrentPassword, autoComplete: "current-password" },
+                      { label: language === "id" ? "Password baru" : "New password", value: newPassword, set: setNewPassword, autoComplete: "new-password" },
+                      { label: language === "id" ? "Konfirmasi password baru" : "Confirm new password", value: confirmPassword, set: setConfirmPassword, autoComplete: "new-password" },
+                    ].map((field) => (
+                      <label key={field.label} className="block">
+                        <span className="mb-1 block text-micro font-bold uppercase tracking-[0.1em] text-dim">{field.label}</span>
+                        <span className="relative block">
+                          <input
+                            type={showPasswords ? "text" : "password"}
+                            value={field.value}
+                            onChange={(e) => field.set(e.target.value)}
+                            autoComplete={field.autoComplete}
+                            required
+                            className="min-h-11 w-full border border-rule bg-panel px-3 pr-11 text-sm text-ink outline-none transition-colors placeholder:text-dim hover:border-dim focus:border-amber"
+                          />
+                          <button type="button" onClick={() => setShowPasswords(!showPasswords)} aria-label={showPasswords ? "Sembunyikan password" : "Tampilkan password"} className="absolute right-1 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center text-dim hover:text-amber">
+                            {showPasswords ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+                          </button>
+                        </span>
+                      </label>
+                    ))}
+                    <p className="text-[11px] text-dim">{language === "id" ? "Minimal 8 karakter. Password disimpan sebagai hash bcrypt, tidak pernah sebagai teks polos." : "At least 8 characters. Stored as a bcrypt hash, never as plain text."}</p>
+                    {passwordStatus && <p role="status" className={`border px-3 py-2 text-xs ${passwordStatus.kind === "error" ? "border-down/40 text-down" : "border-up/40 text-up"}`}>{passwordStatus.text}</p>}
+                    <div className="flex gap-2 pt-1">
+                      <button type="button" onClick={() => setSecurityOpen(false)} className="min-h-11 flex-1 border border-rule-hi px-4 text-xs font-bold uppercase tracking-wider text-dim transition-transform hover:border-amber hover:text-amber active:scale-[0.98]">
+                        {language === "id" ? "Batal" : "Cancel"}
                       </button>
-                    </span>
-                  </label>
-                ))}
-                <p className="text-[11px] text-dim">{language === "id" ? "Minimal 8 karakter. Password disimpan sebagai hash bcrypt, tidak pernah sebagai teks polos." : "At least 8 characters. Stored as a bcrypt hash, never as plain text."}</p>
-                {passwordStatus && <p role="status" className={`border px-3 py-2 text-xs ${passwordStatus.kind === "error" ? "border-down/40 text-down" : "border-up/40 text-up"}`}>{passwordStatus.text}</p>}
-                <button type="submit" disabled={passwordBusy} className="min-h-11 w-full bg-amber px-4 text-xs font-bold uppercase tracking-wider text-void transition-transform active:scale-[0.98] disabled:opacity-60">
-                  {passwordBusy ? (language === "id" ? "Mengganti…" : "Changing…") : language === "id" ? "Ganti Password" : "Change Password"}
-                </button>
-              </form>
+                      <button type="submit" disabled={passwordBusy} className="min-h-11 flex-1 bg-amber px-4 text-xs font-bold uppercase tracking-wider text-void transition-transform active:scale-[0.98] disabled:opacity-60">
+                        {passwordBusy ? (language === "id" ? "Mengganti…" : "Changing…") : language === "id" ? "Ganti Password" : "Change Password"}
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            )}
+            {passwordDone && (
+              <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/70 px-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setPasswordDone(false); }}>
+                <div role="dialog" aria-modal="true" aria-label={language === "id" ? "Password berhasil diganti" : "Password changed"} className="w-full max-w-sm border border-up/50 bg-panel p-5 text-center shadow-2xl">
+                  <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-up/15 text-up">
+                    <ShieldCheck className="h-7 w-7" aria-hidden="true" />
+                  </span>
+                  <h2 className="mt-3 font-display text-base font-bold text-ink-hi">{language === "id" ? "Password berhasil diganti" : "Password changed"}</h2>
+                  <p className="mt-1 text-xs leading-relaxed text-dim">{language === "id" ? "Mulai sekarang gunakan password baru untuk masuk. Sesi saat ini tetap berjalan." : "Use your new password from now on. Your current session stays signed in."}</p>
+                  <button type="button" onClick={() => setPasswordDone(false)} className="mt-4 min-h-11 w-full bg-amber px-4 text-xs font-bold uppercase tracking-wider text-void transition-transform active:scale-[0.98]">
+                    OK
+                  </button>
+                </div>
+              </div>
+            )}
             )}
           </div>
         )}
