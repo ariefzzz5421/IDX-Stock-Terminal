@@ -8,8 +8,11 @@ export function MarketVolumeTape({ stocks }: { stocks: TrendingStock[]; demo?: b
   return <div className="block border-y border-rule">
     <div className="market-tape-window flex w-full min-w-0 bg-rule" aria-label="Peringkat volume saham sesi terakhir, bergerak otomatis dari kanan ke kiri">
       <div className="market-tape-track">
-        <div className="market-tape-group">{stocks.map((stock, index) => <TapeEntry key={stock.code} stock={stock} rank={index + 1} />)}</div>
-        <div aria-hidden="true" className="market-tape-group">{stocks.map((stock, index) => <TapeEntry key={stock.code} stock={stock} rank={index + 1} duplicate />)}</div>
+        {[0, 1, 2, 3].map((copy) => (
+          <div key={copy} aria-hidden={copy > 0 || undefined} className="market-tape-group">
+            {stocks.map((stock, index) => <TapeEntry key={stock.code} stock={stock} rank={index + 1} duplicate={copy > 0} />)}
+          </div>
+        ))}
       </div>
     </div>
   </div>;
