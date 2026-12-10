@@ -38,30 +38,34 @@ const SELECT_CLASS =
  * dropdown on the per-year pages, where the rows are already one cohort. */
 export function EIpoBoard({ rows, lockYear = false }: { rows: PastIpoRow[]; lockYear?: boolean }) {
   const [year, setYear] = useState<string>("all");
-  const [board, setBoard] = useState<string>("all");
+  const [sort, setSort] = useState<string>("newest");
   const [query, setQuery] = useState("");
 
   const years = useMemo(
     () => [...new Set(rows.map((row) => row.listingDate.slice(0, 4)))].sort((a, b) => (a < b ? 1 : -1)),
     [rows],
   );
-  const boards = useMemo(
-    () => [...new Set(rows.map((row) => row.board).filter((b): b is string => b != null))].sort(),
-    [rows],
-  );
-  const filtered = useMemo(
-    () =>
-      rows.filter((row) => {
-        if (year !== "all" && row.listingDate.slice(0, 4) !== year) return false;
-        if (board !== "all" && row.board !== board) return false;
-        if (query.trim()) {
-          const q = query.trim().toLowerCase();
-          if (!row.ticker.toLowerCase().includes(q) && !row.company.toLowerCase().includes(q)) return false;
-        }
-        return true;
-      }),
-    [rows, year, board, query],
-  );
+  const filtered = useMemo(() => {
+    const base = rows.filter((row) => {
+      if (year !== "all" && row.listingDate.slice(0, 4) !== year) return false;
+      if (query.trim()) {
+        const q = query.trim().toLowerCase();
+        if (!row.ticker.toLowerCase().includes(q) && !row.company.toLowerCase().includes(q)) return false;
+      }
+      return true;
+    });
+    if (sort === "best" || sort === "worst") {
+      // Performance = return since IPO price; rows without a live price sink last.
+      const dir = sort === "best" ? -1 : 1;
+      return [...base].sort((a, b) => {
+        if (a.returnSinceIpo == null && b.returnSinceIpo == null) return 0;
+        if (a.returnSinceIpo == null) return 1;
+        if (b.returnSinceIpo == null) return -1;
+        return dir * (a.returnSinceIpo - b.returnSinceIpo);
+      });
+    }
+    return base;
+  }, [rows, year, sort, query]);
 
   return (
     <div>
@@ -78,12 +82,11 @@ export function EIpoBoard({ rows, lockYear = false }: { rows: PastIpoRow[]; lock
           </label>
         )}
         <label className="flex items-center gap-2 text-micro font-bold uppercase tracking-[0.1em] text-dim">
-          Papan
-          <select value={board} onChange={(e) => setBoard(e.target.value)} className={SELECT_CLASS} aria-label="Filter papan pencatatan">
-            <option value="all">Semua papan</option>
-            {boards.map((b) => (
-              <option key={b} value={b}>{b}</option>
-            ))}
+          Performa
+          <select value={sort} onChange={(e) => setSort(e.target.value)} className={SELECT_CLASS} aria-label="Urutkan berdasarkan performa sejak IPO">
+            <option value="newest">Listing terbaru</option>
+            <option value="best">Best performance</option>
+            <option value="worst">Worst performance</option>
           </select>
         </label>
         <input
