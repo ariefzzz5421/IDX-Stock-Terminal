@@ -7,7 +7,7 @@ import { CompanyLogo } from "@/components/terminal/CompanyLogo";
 import { ProceedsDonut } from "@/components/terminal/ProceedsDonut";
 import { IpoPerfChart } from "@/components/terminal/IpoPerfChart";
 import { fmtDate, fmtPctCapital, fmtProceeds, fmtShares } from "@/components/terminal/EIpo";
-import { Download, FileText } from "lucide-react";
+import { ArrowLeft, Download, FileText } from "lucide-react";
 import {
   COMPANY_SUMMARIES,
   OFFERING_DETAILS,
@@ -165,18 +165,15 @@ async function PastDetail({ ipo }: { ipo: PastIpo }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-px">
       <Panel title={`${code} — ${ipo.company}`} meta={`IPO · listing ${fmtDate(ipo.listingDate)}`} bodyClassName="px-4 py-4">
+        <Link href="/e-ipo" aria-label="Kembali ke E-IPO" className="mb-3 inline-flex items-center gap-1.5 border border-rule bg-panel-hi px-2 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-ink transition-colors hover:border-amber hover:text-amber">
+          <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> Kembali
+        </Link>
         <div className="flex flex-wrap items-center gap-4">
           <CompanyLogo code={code} size="lg" />
           <div className="min-w-0 flex-1">
             <p className="flex flex-wrap items-center gap-2 text-xs text-dim">
-              <span className="bg-panel-hi px-1.5 py-0.5 font-bold uppercase tracking-[0.08em]">Papan {ipo.board ?? "—"}</span>
               <span className="bg-panel-hi px-1.5 py-0.5 font-bold uppercase tracking-[0.08em]">IPO {year}</span>
               {catalog?.sector ? <span className="bg-panel-hi px-1.5 py-0.5 font-bold uppercase tracking-[0.08em]">{catalog.sector}</span> : null}
-            </p>
-            <p className="mt-2 text-xs text-dim">
-              <Link href="/e-ipo" className="font-bold text-cyan hover:underline">← Semua IPO</Link>
-              <span aria-hidden="true"> · </span>
-              <Link href={`/asset/${code}`} className="font-bold text-cyan hover:underline">Grafik & profil {code} →</Link>
             </p>
           </div>
           <div className="text-right">
@@ -244,15 +241,15 @@ async function UpcomingDetail({ ipo }: { ipo: UpcomingIpo }) {
             <HighlightBanner highlight={highlight} />
           </div>
         ) : null}
+        <Link href="/e-ipo" aria-label="Kembali ke E-IPO" className="mb-3 inline-flex items-center gap-1.5 border border-rule bg-panel-hi px-2 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-ink transition-colors hover:border-amber hover:text-amber">
+          <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> Kembali
+        </Link>
         <div className="flex flex-wrap items-center gap-4">
           <CompanyLogo code={code} size="lg" />
           <div className="min-w-0 flex-1">
             <p className="flex flex-wrap items-center gap-2 text-xs text-dim">
               <span className="bg-amber/15 px-1.5 py-0.5 font-bold uppercase tracking-[0.08em] text-amber">{ipo.stageLabel}</span>
               <span className="bg-panel-hi px-1.5 py-0.5 font-bold uppercase tracking-[0.08em]">Listing {fmtDate(ipo.listingDate)}</span>
-            </p>
-            <p className="mt-2 text-xs text-dim">
-              <Link href="/e-ipo" className="font-bold text-cyan hover:underline">← Semua IPO</Link>
             </p>
           </div>
           <div className="text-right">
