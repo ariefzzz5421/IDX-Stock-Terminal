@@ -12,8 +12,8 @@ const USD_FULL = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 
 function fmtGdp(value: number): string {
   return value >= 1e12
-    ? `US$ ${USD_T.format(value / 1e12)} T`
-    : `US$ ${USD_T.format(value / 1e9)} M`;
+    ? `$${(value / 1e12).toLocaleString("en-US", { maximumFractionDigits: 2 })}T`
+    : `$${Math.round(value / 1e9).toLocaleString("en-US")}B`;
 }
 function fmtGrowth(value: number | null): string {
   return value == null ? "—" : `${value >= 0 ? "+" : ""}${value.toLocaleString("id-ID", { maximumFractionDigits: 2 })}%`;
@@ -44,7 +44,7 @@ export default async function GdpPage() {
             <div>
               <p className="font-display text-[11px] font-black uppercase tracking-[0.1em] text-dim">GDP nominal</p>
               <p className="mt-1 font-display text-4xl font-bold tabular-nums text-ink-hi">{fmtGdp(idn.gdp)}</p>
-              <p className="mt-1 text-xs tabular-nums text-dim">US$ {USD_FULL.format(idn.gdp)}</p>
+              <p className="mt-1 text-xs tabular-nums text-dim">${USD_FULL.format(idn.gdp)}</p>
             </div>
             <div>
               <p className="font-display text-[11px] font-black uppercase tracking-[0.1em] text-dim">Pertumbuhan riil</p>
@@ -61,7 +61,7 @@ export default async function GdpPage() {
             <div>
               <p className="font-display text-[11px] font-black uppercase tracking-[0.1em] text-dim">GDP per kapita</p>
               <p className="mt-1 font-display text-3xl font-bold tabular-nums text-ink-hi">
-                {idn.perCapita != null ? `US$ ${USD_FULL.format(idn.perCapita)}` : "—"}
+                {idn.perCapita != null ? `$${USD_FULL.format(idn.perCapita)}` : "—"}
               </p>
               <p className="mt-1 text-xs text-dim">per penduduk {data.year}</p>
             </div>
@@ -78,7 +78,7 @@ export default async function GdpPage() {
         </Panel>
       </div>
 
-      <Panel title="Top 20 GDP Dunia" meta={`${data.year} · nominal US$`} bodyClassName="">
+      <Panel title="Top 20 GDP Dunia" meta={`${data.year} · nominal $`} bodyClassName="">
         <ol>
           {data.top20.map((country, index) => {
             const isIdn = country.code === "IDN";
