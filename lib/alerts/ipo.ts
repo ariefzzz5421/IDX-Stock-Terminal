@@ -61,14 +61,15 @@ export function buildIpoAlertEvents(todayJakarta: string): IpoAlertEvent[] {
         description: `${ipo.company} — ${ipo.stageLabel.toLowerCase()}.`,
         url: `${SITE_BASE}/e-ipo/${ipo.ticker}`,
         color: 0xf59e0b,
+        // One topic per row with a blank line between topics so fields breathe.
         fields: [
-          { name: "Harga penawaran", value: ipo.finalPrice != null ? `${formatPrice(ipo.finalPrice)} (final)` : ipo.priceRange ? `${formatPrice(ipo.priceRange[0])} – ${formatPrice(ipo.priceRange[1])}` : "—", inline: true },
-          { name: "Saham ditawarkan", value: `${new Intl.NumberFormat("id-ID").format(ipo.maxShares)}${ipo.pctCapital != null ? ` (${ipo.pctCapital}%)` : ""}`, inline: true },
-          { name: "Target dana", value: ipo.maxProceeds != null ? formatValue(ipo.maxProceeds) : "—", inline: true },
-          { name: "Penjamin emisi", value: ipo.underwriters.join(" · ") || "—", inline: false },
-          { name: "Detail", value: `[Buka halaman E-IPO ${ipo.ticker}](${SITE_BASE}/e-ipo/${ipo.ticker})`, inline: false },
+          { name: "💰 Harga Penawaran", value: (ipo.finalPrice != null ? `${formatPrice(ipo.finalPrice)} (Final)` : ipo.priceRange ? `${formatPrice(ipo.priceRange[0])} – ${formatPrice(ipo.priceRange[1])}` : "—") + "\n\u200b", inline: false },
+          { name: "📊 Saham Ditawarkan", value: `${new Intl.NumberFormat("id-ID").format(ipo.maxShares)}${ipo.pctCapital != null ? ` (${ipo.pctCapital}%)` : ""}` + "\n\u200b", inline: false },
+          { name: "🎯 Target Dana", value: (ipo.maxProceeds != null ? formatValue(ipo.maxProceeds) : "—") + "\n\u200b", inline: false },
+          { name: "🏦 Penjamin Emisi", value: (ipo.underwriters.join(" · ") || "—") + "\n\u200b", inline: false },
+          { name: "🔗 Detail", value: `[Buka halaman E-IPO ${ipo.ticker}](${SITE_BASE}/e-ipo/${ipo.ticker})`, inline: false },
         ],
-        footer: { text: "IDX Stock Terminal · E-IPO — bukan rekomendasi investasi" },
+        footer: { text: "IDX Stock Terminal · E-IPO" },
         timestamp: new Date().toISOString(),
       },
     });
@@ -85,12 +86,12 @@ export function buildIpoAlertEvents(todayJakarta: string): IpoAlertEvent[] {
         description: `${UPCOMING_IPOS.length} IPO dalam antrean e-IPO saat ini.`,
         url: `${SITE_BASE}/e-ipo`,
         color: 0x38bdf8,
-        fields: UPCOMING_IPOS.map((ipo) => ({
-          name: `${ipo.ticker} — ${ipo.company}`,
-          value: `${ipo.stageLabel} · Listing: ${ipo.listingDate ? fmtDate(ipo.listingDate) : "belum diterbitkan"} · Harga: ${ipo.finalPrice != null ? `${formatPrice(ipo.finalPrice)} (final)` : ipo.priceRange ? `${formatPrice(ipo.priceRange[0])} – ${formatPrice(ipo.priceRange[1])}` : "—"}`,
+        fields: UPCOMING_IPOS.map((ipo, index) => ({
+          name: `🚀 ${ipo.ticker} — ${ipo.company}`,
+          value: `${ipo.stageLabel} · Listing: ${ipo.listingDate ? fmtDate(ipo.listingDate) : "Belum diterbitkan"} · Harga: ${ipo.finalPrice != null ? `${formatPrice(ipo.finalPrice)} (Final)` : ipo.priceRange ? `${formatPrice(ipo.priceRange[0])} – ${formatPrice(ipo.priceRange[1])}` : "—"}` + (index < UPCOMING_IPOS.length - 1 ? "\n\u200b" : ""),
           inline: false,
         })),
-        footer: { text: "IDX Stock Terminal · E-IPO — bukan rekomendasi investasi" },
+        footer: { text: "IDX Stock Terminal · E-IPO" },
         timestamp: new Date().toISOString(),
       },
     });
