@@ -83,7 +83,9 @@ export async function sendDiscordEmbed(embed: ReturnType<typeof eventEmbed> | Re
     : target === "market"
       ? process.env.DISCORD_MARKET_WEBHOOK_URL?.trim() || process.env.DISCORD_WEBHOOK_URL?.trim()
       : target === "ipo"
-        ? process.env.DISCORD_IPO_WEBHOOK_URL?.trim() || process.env.DISCORD_WEBHOOK_URL?.trim()
+        // IPO alerts go ONLY to their dedicated channel — never fall back
+        // to the primary/stock-alert webhook.
+        ? process.env.DISCORD_IPO_WEBHOOK_URL?.trim()
         : process.env.DISCORD_INTELLIGENCE_WEBHOOK_URL?.trim() || process.env.DISCORD_WEBHOOK_URL?.trim()) ?? "";
   if (!isDiscordWebhookUrl(url)) {
     return { ok: false, error: "Missing or invalid Discord webhook URL", permanent: true, retryAfterMs: 0 };

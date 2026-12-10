@@ -13,7 +13,9 @@ export function marketWebhookConfigured(): boolean {
   return Boolean(process.env.DISCORD_MARKET_WEBHOOK_URL?.trim() || process.env.DISCORD_WEBHOOK_URL?.trim());
 }
 export function ipoWebhookConfigured(): boolean {
-  return Boolean(process.env.DISCORD_IPO_WEBHOOK_URL?.trim() || process.env.DISCORD_WEBHOOK_URL?.trim());
+  // Dedicated IPO channel only; without it IPO alerts are skipped entirely
+  // rather than leaking into the primary/stock-alert channel.
+  return Boolean(process.env.DISCORD_IPO_WEBHOOK_URL?.trim());
 }
 
 export async function getAlertSettings() {
