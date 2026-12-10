@@ -101,7 +101,7 @@ export function GdpChart({ points }: { points: Point[] }) {
           zoom(e.deltaY < 0 ? 0.8 : 1.25, ratio);
         }}
         onPointerDown={(e) => {
-          (e.target as Element).setPointerCapture?.(e.pointerId);
+          svgRef.current?.setPointerCapture?.(e.pointerId);
           dragRef.current = { x: e.clientX, start: view.start, end: view.end, moved: false };
           setActive(indexAt(e.clientX));
         }}
@@ -109,7 +109,7 @@ export function GdpChart({ points }: { points: Point[] }) {
           if (pinchRef.current) return;
           const drag = dragRef.current;
           const rect = svgRef.current?.getBoundingClientRect();
-          if (drag && rect && Math.abs(e.clientX - drag.x) > 6) {
+          if (drag && rect && Math.abs(e.clientX - drag.x) > 2) {
             drag.moved = true;
             const span = drag.end - drag.start;
             const shift = -((e.clientX - drag.x) / rect.width) * span;

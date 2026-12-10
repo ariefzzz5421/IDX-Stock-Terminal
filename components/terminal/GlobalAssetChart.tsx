@@ -144,7 +144,7 @@ export function GlobalAssetChart({ slug }: { slug: string }) {
             zoom(e.deltaY < 0 ? 0.8 : 1.25, rect ? (e.clientX - rect.left) / rect.width : 0.5);
           }}
           onPointerDown={(e) => {
-            (e.target as Element).setPointerCapture?.(e.pointerId);
+            svgRef.current?.setPointerCapture?.(e.pointerId);
             dragRef.current = { x: e.clientX, start: effView.start, end: effView.end };
             scrub(e.clientX);
           }}
@@ -152,7 +152,7 @@ export function GlobalAssetChart({ slug }: { slug: string }) {
             if (pinchRef.current) return;
             const drag = dragRef.current;
             const rect = svgRef.current?.getBoundingClientRect();
-            if (drag && rect && Math.abs(e.clientX - drag.x) > 6) {
+            if (drag && rect && Math.abs(e.clientX - drag.x) > 2) {
               const span = drag.end - drag.start;
               const shift = -((e.clientX - drag.x) / rect.width) * span;
               setView(clampView(drag.start + shift, drag.end + shift));
