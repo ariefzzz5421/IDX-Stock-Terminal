@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth/session";
 import { Panel } from "@/components/terminal/Panel";
 import { StockTable } from "@/components/terminal/StockTable";
+import { ExpandableBoard, MarketBoard } from "@/components/terminal/MarketBoard";
 import { ResizableSplit } from "@/components/terminal/ResizableSplit";
 import { MarketVolumeTape } from "@/components/terminal/MarketVolumeTape";
 import { getMarketActivity } from "@/lib/market-data/trending";
@@ -67,29 +68,25 @@ export default async function DashboardPage() {
       }
       right={
         <div className="grid min-h-0 h-full gap-px lg:grid-cols-2 xl:pr-8">
-          <Panel title="Top gainers" headerClassName="panel-header-gain" meta={hasSnapshot ? `${snapshotMeta} · change %` : copy.stored}>
-            <StockTable language={language} rows={hasSnapshot ? snapshot.gainers.slice(0, 10) : gainers} rank showDailyValue emptyMessage={copy.noPrice} />
-          </Panel>
-
-          <Panel title="Top losers" headerClassName="panel-header-loss" meta={hasSnapshot ? `${snapshotMeta} · change %` : copy.stored}>
-            <StockTable language={language} rows={hasSnapshot ? snapshot.losers.slice(0, 10) : losers} rank showDailyValue emptyMessage={copy.noPrice} />
-          </Panel>
-
-          <Panel
-            title="Top volume"
-            meta={hasSnapshot ? `${snapshot.activeByVolume.length} ${copy.stocks} · ${snapshotMeta}` : language === "id" ? `${counts.quoted} dari ${counts.total} harga tersimpan` : `${counts.quoted} of ${counts.total} stored quotes`}
-            className="lg:col-span-2"
-          >
-            <>
-            <StockTable
+          <Panel title="Top gainers" headerClassName="panel-header-gain">
+            <MarketBoard
               language={language}
-              rows={hasSnapshot ? snapshot.activeByVolume.slice(0, 10) : active}
-              extra="volume"
-              showDailyValue
-              rank
-              emptyMessage={copy.noVolume}
+              emptyMessage={copy.noPrice}
+              categories={[
+                { id: "gainers", label: "Top Gainers", rows: hasSnapshot ? snapshot.gainers : gainers },
+                { id: "losers", label: "Top Losers", rows: hasSnapshot ? snapshot.losers : losers },
+                { id: "best-pe", label: "Best PE Ratio", rows: hasSnapshot ? snapshot.bestPe : [], metric: "pe" },
+                { id: "most-profitable", label: "Most Profitable Company", rows: hasSnapshot ? snapshot.mostProfitable : [], metric: "profit" },
+              ]}
             />
-            </>
+          </Panel>
+
+          <Panel title="Top losers" headerClassName="panel-header-loss">
+            <ExpandableBoard language={language} rows={hasSnapshot ? snapshot.losers : losers} emptyMessage={copy.noPrice} />
+          </Panel>
+
+          <Panel title="Top volume" className="lg:col-span-2">
+            <ExpandableBoard language={language} rows={hasSnapshot ? snapshot.activeByVolume : active} emptyMessage={copy.noVolume} />
           </Panel>
         </div>
       }

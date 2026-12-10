@@ -13,6 +13,8 @@ export type TrendingStock = {
   turnover: number;
   volume: number;
   marketCap: number | null;
+  peRatio?: number | null;
+  netIncome?: number | null;
   changes: { day: number | null; week: number | null; month: number | null };
 };
 
@@ -24,7 +26,7 @@ export type MarketActivity = {
   fetchedAt: string | null;
 };
 
-const COLUMNS = ["name", "close", "change", "Perf.W", "Perf.1M", "Value.Traded", "volume", "market_cap_basic"];
+const COLUMNS = ["name", "close", "change", "Perf.W", "Perf.1M", "Value.Traded", "volume", "market_cap_basic", "price_earnings_ttm", "net_income_ttm"];
 function belongs(stock: TrendingStock, filter: MarketCapFilter) {
   const cap = stock.marketCap;
   if (filter === "all") return true;
@@ -69,7 +71,7 @@ export const getMarketActivity = cache(async (): Promise<MarketActivity> => {
     const body = (await response.json()) as { data?: Array<{ d?: unknown[] }> };
     const metric = (value: unknown) => typeof value === "number" && Number.isFinite(value) ? value : null;
     const stocks = (body.data ?? []).flatMap((row): TrendingStock[] => {
-      const [rawCode, rawPrice, rawDay, rawWeek, rawMonth, rawTurnover, rawVolume, rawCap] = row.d ?? [];
+      const [rawCode, rawPrice, rawDay, rawWeek, rawMonth, rawTurnover, rawVolume, rawCap, rawPe, rawNetIncome] = row.d ?? [];
       if (typeof rawCode !== "string") return [];
       const company = getCompanyCatalogEntry(rawCode);
       if (!company) return [];
@@ -89,6 +91,8 @@ export const getMarketActivity = cache(async (): Promise<MarketActivity> => {
         turnover,
         volume,
         marketCap: cap && cap > 0 ? cap : company.marketCap,
+        peRatio: metric(rawPe),
+        netIncome: metric(rawNetIncome),
         changes: { day: dayChange, week: metric(rawWeek), month: metric(rawMonth) },
       }];
     });

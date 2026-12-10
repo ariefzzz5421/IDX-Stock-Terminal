@@ -21,6 +21,8 @@ export type StockRow = {
   lastVolume: number | null;
   lastValue: number | null;
   marketCap: number | null;
+  peRatio?: number | null;
+  netIncome?: number | null;
   /** Distinguish provider turnover from old cached/derived values. */
   valueSource?: "reported" | "estimated" | "unverified";
   marketStatus?: "ARA_INDICATIVE" | "ARB_INDICATIVE" | "SUSPEND_CONFIRMED" | null;
@@ -69,6 +71,7 @@ export function StockTable({
   action,
   language = "id",
   showDailyValue = false,
+  metric = "mcap",
 }: {
   rows: StockRow[];
   extra?: Column;
@@ -77,10 +80,13 @@ export function StockTable({
   action?: (row: StockRow) => React.ReactNode;
   language?: UiLanguage;
   showDailyValue?: boolean;
+  /** Headline metric under the issuer name. Volume/Value stay hidden until
+   * a verified market-data API key is installed. */
+  metric?: "mcap" | "pe" | "profit";
 }) {
   if (rows.length === 0) return <p className="p-4 text-sm leading-relaxed text-dim">{emptyMessage}</p>;
 
-  const extraLabel = extra === "volume" ? "Volume" : extra === "value" ? "Value" : language === "id" ? "Kap. pasar" : "Mkt cap";
+  const extraLabel = metric === "pe" ? "P/E" : metric === "profit" ? (language === "id" ? "Laba bersih" : "Net income") : language === "id" ? "Kap. pasar" : "Mkt cap";
 
   return (
     <div className="@container/stocktable min-w-0 w-full overflow-hidden">
@@ -100,9 +106,13 @@ export function StockTable({
                 </Link>
                 <p className="mt-0.5 line-clamp-2 break-words text-[11px] leading-4 text-ink" title={row.name}>{row.name}</p>
                 <dl className="mt-2 space-y-1">
-                  <MobileMetric label="MCAP">{formatCompactMarketCap(row.marketCap)}</MobileMetric>
-                  <MobileMetric label="Volume">{formatCompactVolume(row.lastVolume)}</MobileMetric>
-                  <MobileMetric label="Value"><ValueLabel row={row} /></MobileMetric>
+                  {metric === "pe" ? (
+                    <MobileMetric label="P/E">{row.peRatio != null ? `${row.peRatio.toLocaleString("id-ID", { maximumFractionDigits: 2 })}x` : "—"}</MobileMetric>
+                  ) : metric === "profit" ? (
+                    <MobileMetric label="Laba">{formatValue(row.netIncome)}</MobileMetric>
+                  ) : (
+                    <MobileMetric label="MCAP">{formatCompactMarketCap(row.marketCap)}</MobileMetric>
+                  )}
                 </dl>
                 {action && <div className="mt-2">{action(row)}</div>}
               </div>
@@ -125,10 +135,7 @@ export function StockTable({
               <Th className="w-[6rem]">{language === "id" ? "Harga" : "Last"}</Th>
               <Th className="w-[6rem] tracking-normal">Change %</Th>
               <Th className="w-[7rem]">{extraLabel}</Th>
-              {showDailyValue && <>
-                <Th className="w-[7rem]">MCAP</Th>
-                <Th className="w-[10rem]">Value (Rp)</Th>
-              </>}
+              {showDailyValue && <Th className="w-[7rem]">MCAP</Th>}
               {action && <Th className="w-12"><span className="sr-only">{language === "id" ? "Tindakan" : "Action"}</span></Th>}
             </tr>
           </thead>
@@ -152,12 +159,13 @@ export function StockTable({
                 <td className="p-0 text-right font-bold tabular-nums text-ink-hi"><Link href={"/asset/" + row.code} className="block px-2 py-3">{formatPrice(row.lastPrice)}</Link></td>
                 <td className={"p-0 text-right font-semibold tabular-nums " + directionClass(row.lastChangePct)}><Link href={"/asset/" + row.code} className="block px-2 py-3">{formatPct(row.lastChangePct)}</Link></td>
                 <td className="p-0 text-right text-xs tabular-nums text-dim"><Link href={"/asset/" + row.code} className="block px-3 py-3">
-                  {extra === "volume" ? formatVolume(row.lastVolume) : formatValue(extra === "value" ? row.lastValue : row.marketCap)}
+                  {metric === "pe"
+                    ? row.peRatio != null ? `${row.peRatio.toLocaleString("id-ID", { maximumFractionDigits: 2 })}x` : "—"
+                    : metric === "profit" ? formatValue(row.netIncome) : formatValue(row.marketCap)}
                 </Link></td>
-                {showDailyValue && <>
+                {showDailyValue && (
                   <td className="p-0 text-right text-xs tabular-nums text-dim"><Link href={"/asset/" + row.code} className="block px-3 py-3">{formatCompactMarketCap(row.marketCap)}</Link></td>
-                  <td className="p-0 text-right text-xs tabular-nums text-cyan"><Link href={"/asset/" + row.code} className="block px-3 py-3"><ValueLabel row={row} /></Link></td>
-                </>}
+                )}
                 {action && <td className="px-2 py-3 text-right">{action(row)}</td>}
               </tr>
             ))}

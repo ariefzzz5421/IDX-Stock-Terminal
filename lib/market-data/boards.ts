@@ -17,6 +17,8 @@ function asRow(stock: TrendingStock): StockRow {
     lastValue: stock.turnover > 0 ? stock.turnover : null,
     valueSource: stock.turnover > 0 ? "reported" : "unverified",
     marketCap: stock.marketCap,
+    peRatio: stock.peRatio ?? null,
+    netIncome: stock.netIncome ?? null,
     marketStatus: indicativeLimitStatus(stock.code, stock.lastPrice, stock.changes.day),
   };
 }
@@ -43,6 +45,10 @@ export function snapshotBoards(activity: MarketActivity) {
       .sort((a, b) => (b.lastChangePct ?? 0) - (a.lastChangePct ?? 0)),
     losers: [...byChange].filter((row) => (row.lastChangePct ?? 0) < 0)
       .sort((a, b) => (a.lastChangePct ?? 0) - (b.lastChangePct ?? 0)),
+    bestPe: rows.filter((row) => row.peRatio != null && row.peRatio > 0)
+      .sort((a, b) => (a.peRatio ?? 0) - (b.peRatio ?? 0)),
+    mostProfitable: rows.filter((row) => row.netIncome != null && row.netIncome > 0)
+      .sort((a, b) => (b.netIncome ?? 0) - (a.netIncome ?? 0)),
     active: byTurnover,
     activeByVolume: byVolume,
     hot: byTurnover.slice(0, 120)
