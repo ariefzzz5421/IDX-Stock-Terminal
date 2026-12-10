@@ -5,12 +5,16 @@ import type { TrendingStock } from "@/lib/market-data/trending";
 
 export function MarketVolumeTape({ stocks }: { stocks: TrendingStock[]; demo?: boolean }) {
   if (!stocks.length) return null;
+  // Repeat the entries so one group is always wider than any viewport —
+  // otherwise the -50% loop point exposes an empty gap on wide screens.
+  const repeats = Math.max(1, Math.ceil(16 / stocks.length));
+  const entries = Array.from({ length: repeats }, () => stocks).flat();
   return <div className="block border-y border-rule">
     <div className="market-tape-window flex w-full min-w-0 bg-rule" aria-label="Peringkat volume saham sesi terakhir, bergerak otomatis dari kanan ke kiri">
       <div className="market-tape-track">
-        {[0, 1, 2, 3].map((copy) => (
+        {[0, 1].map((copy) => (
           <div key={copy} aria-hidden={copy > 0 || undefined} className="market-tape-group">
-            {stocks.map((stock, index) => <TapeEntry key={stock.code} stock={stock} rank={index + 1} duplicate={copy > 0} />)}
+            {entries.map((stock, index) => <TapeEntry key={`${stock.code}-${index}`} stock={stock} rank={(index % stocks.length) + 1} duplicate={copy > 0} />)}
           </div>
         ))}
       </div>

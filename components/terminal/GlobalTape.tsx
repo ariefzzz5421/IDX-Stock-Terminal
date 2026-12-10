@@ -72,7 +72,7 @@ export function GlobalTape({ quotes }: { quotes: GlobalQuote[] }) {
     <div className="block border-y border-rule">
       <div className="market-tape-window flex w-full min-w-0 bg-rule" aria-label="Pasar global: S&P 500, IHSG, emas, batu bara, minyak, Bitcoin">
         <div className="market-tape-track" style={{ animationDuration: "38s" }}>
-          {[0, 1, 2, 3].map(group)}
+          {[0, 1, 2, 3, 4, 5].map(group)}
         </div>
       </div>
     </div>
