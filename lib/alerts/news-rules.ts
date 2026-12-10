@@ -63,9 +63,6 @@ function clean(value:string,max:number){
 export function marketNewsEmbed(source:NewsSource){
  const href=safeHttpsUrl(source.sourceUrl);
  if(!href || !OFFICIAL_HOSTS.has(new URL(href).hostname)) throw Error("Source URL not verified");
- const statusLine=source.aiStatus==="CONFIRMED"
-  ?"✅ Ringkasan AI tersedia"
-  :"🟡 Dokumen ditemukan · ringkasan AI belum terverifikasi";
  const sourceDate=source.publishedAt
   ?new Intl.DateTimeFormat("id-ID",{timeZone:"Asia/Jakarta",day:"numeric",month:"long",year:"numeric"}).format(source.publishedAt)
   :"Tanggal publikasi belum terverifikasi";
@@ -73,25 +70,23 @@ export function marketNewsEmbed(source:NewsSource){
  const emitenValue=issuer
   ?(issuer.name?"**"+issuer.ticker+"** — "+clean(issuer.name,90):issuer.ticker)
   :"Belum teridentifikasi";
- const paragraphs=source.aiSummary
-  ?[clean(source.aiSummary,900)]
-  :["Dokumen sumber baru terdeteksi oleh IDX Terminal.","Ringkasan AI belum tersedia atau belum terverifikasi."];
- paragraphs.push(statusLine);
+ // Description only carries a verified AI summary; no placeholder prose.
+ const description=source.aiSummary?clean(source.aiSummary,900):undefined;
  // Display-only spelling cleanup: KSEI headlines often write "Deviden".
  const displayTitle=clean(source.title,210).replace(/Deviden/g,"Dividen").replace(/deviden/g,"dividen");
  return {
    title:("IDX Market News · "+displayTitle).slice(0,256),
    url:href,
-   description:paragraphs.join("\n\n"),
+   ...(description?{description}:{}),
    color:0xd9ad6b,
+   // One topic per row with a blank line between topics so fields breathe.
    fields:[
-     {name:"🏢 Emiten",value:emitenValue,inline:true},
-     {name:"📰 Sumber",value:sourceSymbol(source)+" "+clean(source.adapter,90),inline:true},
-     {name:"\u200b",value:"\u200b",inline:true},
-     {name:"📅 Tanggal publikasi",value:sourceDate,inline:true},
-     {name:"🔗 Artikel / dokumen",value:"[Buka sumber asli]("+href+")",inline:true},
+     {name:"🏢 Emiten",value:emitenValue+"\n\u200b",inline:false},
+     {name:"📰 Sumber",value:sourceSymbol(source)+" "+clean(source.adapter,90)+"\n\u200b",inline:false},
+     {name:"📅 Tanggal publikasi",value:sourceDate+"\n\u200b",inline:false},
+     {name:"🔗 Artikel / dokumen",value:"[Buka sumber asli]("+href+")",inline:false},
    ],
-   footer:{text:"IDX Terminal · Dokumen sumber, bukan konfirmasi aksi korporasi atau rekomendasi investasi"},
+   footer:{text:"IDX Terminal"},
    timestamp:new Date().toISOString(),
  };
 }
