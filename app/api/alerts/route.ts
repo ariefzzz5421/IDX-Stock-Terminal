@@ -1,4 +1,4 @@
-import { isResearchAdmin } from "@/lib/intelligence/access";
+import { isOwner } from "@/lib/intelligence/access";
 import {
   updateAlertSettings, updateMarketSettings, sendDiscordTest, retryDiscordAlerts,
 } from "@/lib/alerts/store";
@@ -16,7 +16,7 @@ function validOrigin(request: Request) {
 }
 
 async function guard(request: Request): Promise<Response | null> {
-  if (!await isResearchAdmin()) return Response.json({ error: "Admin access required. Set AI_ANALYST_ADMIN_USERNAMES." }, { status: 403 });
+  if (!await isOwner()) return Response.json({ error: "Owner access required." }, { status: 403 });
   if (!validOrigin(request)) return Response.json({ error: "Invalid origin" }, { status: 403 });
   return null;
 }

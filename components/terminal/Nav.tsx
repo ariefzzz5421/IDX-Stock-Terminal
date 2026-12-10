@@ -15,10 +15,8 @@ const INDONESIAN_LABELS: Record<string, string> = {
 };
 
 const extensionIndex = NAV_ITEMS.findIndex((item) => item.href === "/extension");
-const PRIMARY_ITEMS = NAV_ITEMS.slice(0, extensionIndex + 1);
-const MORE_ITEMS = NAV_ITEMS.slice(extensionIndex + 1);
 
-export function Nav({ preview = false, headerTrigger = false, desktopOnly = false }: { preview?: boolean; headerTrigger?: boolean; desktopOnly?: boolean }) {
+export function Nav({ preview = false, headerTrigger = false, desktopOnly = false, showAlert = false }: { preview?: boolean; headerTrigger?: boolean; desktopOnly?: boolean; showAlert?: boolean }) {
   const pathname = usePathname();
   const language = useProfileLanguage();
   const [open, setOpen] = useState(false);
@@ -28,7 +26,11 @@ export function Nav({ preview = false, headerTrigger = false, desktopOnly = fals
   const labelFor = (href: string, fallback: string) => language === "id" ? INDONESIAN_LABELS[href] ?? fallback : fallback;
   const hrefFor = (href: string) => preview && href === "/dashboard" ? "/preview" : preview && href === "/lokasi-bisnis" ? "/preview/lokasi-bisnis" : href;
   const isActive = (href: string) => pathname === hrefFor(href) || (hrefFor(href) !== "/preview" && pathname.startsWith(`${hrefFor(href)}/`));
-  const activeItem = NAV_ITEMS.find((item) => isActive(item.href));
+  const visibleItems = showAlert ? NAV_ITEMS : NAV_ITEMS.filter((item) => item.href !== "/alert");
+  const visibleExtensionIndex = visibleItems.findIndex((item) => item.href === "/extension");
+  const PRIMARY_ITEMS = visibleItems.slice(0, visibleExtensionIndex + 1);
+  const MORE_ITEMS = visibleItems.slice(visibleExtensionIndex + 1);
+  const activeItem = visibleItems.find((item) => isActive(item.href));
 
   useEffect(() => {
     if (!open) return;
@@ -77,7 +79,7 @@ export function Nav({ preview = false, headerTrigger = false, desktopOnly = fals
       <nav ref={drawer} aria-label="Menu terminal" role="dialog" aria-modal="true" className="absolute inset-y-0 left-0 flex w-[min(20rem,88vw)] flex-col border-r border-rule bg-panel shadow-2xl">
         <div className="flex min-h-14 items-center justify-between border-b border-rule px-4"><strong className="font-display text-sm uppercase tracking-widest text-amber">IDX / Terminal</strong><button ref={close} type="button" onClick={() => setOpen(false)} aria-label="Tutup menu" className="flex h-10 w-10 items-center justify-center text-ink focus-visible:outline-2 focus-visible:outline-amber"><X className="h-5 w-5" /></button></div>
         <div className="min-h-0 flex-1 overflow-y-auto p-2">
-          {NAV_ITEMS.map((item) => {
+          {visibleItems.map((item) => {
             const active = isActive(item.href);
             return <Link key={item.href} href={hrefFor(item.href)} aria-current={active ? "page" : undefined} onClick={() => setOpen(false)} className={`flex min-h-12 items-center gap-3 border-l-2 px-3 text-sm font-semibold lg:hidden ${active ? "border-amber bg-amber/10 font-bold text-amber" : "border-transparent text-ink hover:bg-panel-hi hover:text-ink-hi"}`}><item.icon aria-hidden="true" className="h-4 w-4 shrink-0" />{labelFor(item.href, item.label)}</Link>;
           })}

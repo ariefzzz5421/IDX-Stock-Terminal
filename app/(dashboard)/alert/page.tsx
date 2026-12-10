@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BellRing, ShieldAlert } from "lucide-react";
 import { requireUser } from "@/lib/auth/session";
-import { isResearchAdmin } from "@/lib/intelligence/access";
+import { isOwner } from "@/lib/intelligence/access";
+import { notFound } from "next/navigation";
 import { discordWebhookConfigured, marketWebhookConfigured, getAlertDashboard } from "@/lib/alerts/store";
 import { AlertConsole } from "@/components/terminal/AlertConsole";
 import { MarketAlertControls } from "@/components/terminal/MarketAlertControls";
@@ -12,9 +13,11 @@ export const dynamic = "force-dynamic";
 
 export default async function AlertPage() {
   await requireUser();
-  const admin = await isResearchAdmin();
+  // Owner-only: other accounts don't even learn this route exists.
+  if (!(await isOwner())) notFound();
+  const admin = true;
   const configured = discordWebhookConfigured();
-  const snapshot = admin ? await getAlertDashboard() : null;
+  const snapshot = await getAlertDashboard();
 
   return <main className="min-w-0 flex-1 bg-panel text-ink">
     <header className="border-b border-rule px-4 py-5 sm:px-6">

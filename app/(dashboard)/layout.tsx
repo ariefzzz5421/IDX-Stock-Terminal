@@ -6,6 +6,7 @@ import { CommandBar } from "@/components/terminal/CommandBar";
 import { UserBadge } from "@/components/terminal/UserBadge";
 import { MarketStatusBadge } from "@/components/terminal/MarketStatusBadge";
 import { Nav } from "@/components/terminal/Nav";
+import { isOwnerUsername } from "@/lib/intelligence/access";
 import { ensureStockCatalog } from "@/lib/stocks";
 import { missingSettings } from "@/lib/config";
 import { SetupRequired } from "@/components/SetupRequired";
@@ -46,7 +47,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/">) {
       {/* ---- top bar ---- */}
       <header className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-px bg-rule sm:grid-cols-[auto_minmax(0,1fr)_auto] xl:grid-cols-[auto_minmax(10rem,1fr)_minmax(13rem,auto)_auto_auto]">
         <div className="col-start-1 row-start-1 flex min-w-0 items-stretch bg-panel">
-        <Nav headerTrigger />
+        <Nav headerTrigger showAlert={isOwnerUsername(user.username)} />
         <Link
           href="/dashboard"
           aria-label="IDX Terminal — Beranda"
@@ -84,7 +85,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/">) {
         </div>
       </header>
 
-      <Nav desktopOnly />
+      <Nav desktopOnly showAlert={isOwnerUsername(user.username)} />
 
       <Suspense fallback={null}><TrendingDock /></Suspense>
       <Suspense fallback={null}><MobileExtensionDock userId={user.id} /></Suspense>
