@@ -105,6 +105,7 @@ export const PAST_IPOS_2026: PastIpo[] = [
   { ticker: "BACH", company: "PT Bach Multi Global Tbk", listingDate: "2026-07-08", ipoPrice: 442, sharesOffered: 615000000, proceeds: 271830000000, underwriters: ["PT Erdikha Elit Sekuritas"], board: null, firstDayClosePct: 24.43, firstDayAra: false },
   { ticker: "EMMI", company: "PT Esa Medika Mandiri Tbk", listingDate: "2026-07-08", ipoPrice: 470, sharesOffered: 522857000, proceeds: 245740000000, underwriters: ["PT BRI Danareksa Sekuritas", "PT INA Sekuritas Indonesia"], board: "Pengembangan", firstDayClosePct: 17.02, firstDayAra: false },
   { ticker: "PRDL", company: "PT Prodia Diagnostic Line Tbk", listingDate: "2026-07-09", ipoPrice: 120, sharesOffered: 522900000, proceeds: 62750000000, underwriters: ["PT Sucor Sekuritas"], board: null, firstDayClosePct: 35, firstDayAra: true },
+  { ticker: "BUAT", company: "PT Bumi Atsiri Prima Tbk", listingDate: "2026-12-09", ipoPrice: 168, sharesOffered: 534000000, proceeds: 89712000000, underwriters: ["PT MNC Sekuritas"], board: null, firstDayClosePct: 4.17, firstDayAra: false },
   { ticker: "RANS", company: "PT Rans Entertainmen Indonesia Tbk", listingDate: "2026-07-10", ipoPrice: 170, sharesOffered: 2525000000, proceeds: 429250000000, underwriters: ["PT Trimegah Sekuritas Indonesia Tbk"], board: "Pengembangan", firstDayClosePct: 34.12, firstDayAra: true },
 ];
 
@@ -164,49 +165,30 @@ export const YEAR_SOURCES: Record<number, string> = {
 
 export const UPCOMING_IPOS: UpcomingIpo[] = [
   {
-    ticker: "BUAT",
-    company: "PT Bumi Atsiri Prima Tbk",
-    stage: "offering",
-    stageLabel: "Penawaran umum selesai",
-    priceRange: [135, 190],
-    finalPrice: 168,
-    maxShares: 534000000,
-    pctCapital: 25.02,
-    maxProceeds: 89710000000,
-    underwriters: ["PT MNC Sekuritas"],
-    warrants: null,
-    bookBuilding: "23–25 Nov 2026",
-    offeringPeriod: "1–7 Des 2026",
-    listingDate: "2026-12-09",
-    note: null,
-    bookBuildingStart: "2026-11-23",
-    bookBuildingEnd: "2026-11-25",
-    offeringStart: "2026-12-01",
-    offeringEnd: "2026-12-07",
-  },
-  {
     ticker: "ANDA",
     company: "PT Andalan Artha Primanusa Tbk",
-    stage: "waiting",
-    stageLabel: "Menunggu masa penawaran",
+    stage: "offering",
+    stageLabel: "Masa penawaran",
     priceRange: [158, 189],
-    finalPrice: null,
+    finalPrice: 189,
     maxShares: 1676000000,
     pctCapital: 25.1,
     maxProceeds: 316760000000,
     underwriters: ["PT Henan Putihrai Sekuritas"],
     warrants: "Waran Seri I hingga 239.429.000 waran (7:1), harga pelaksanaan Rp695",
     bookBuilding: "5–17 Nov 2026",
-    offeringPeriod: null,
-    listingDate: null,
+    offeringPeriod: "8–11 Des 2026",
+    listingDate: "2026-12-15",
     bookBuildingStart: "2026-11-05",
     bookBuildingEnd: "2026-11-17",
-    note: "Jadwal awal (penawaran 24–27 Nov, listing 1 Des) terlewat — BEI menunggu konfirmasi OJK/penjamin emisi untuk tanggal baru.",
+    offeringStart: "2026-12-08",
+    offeringEnd: "2026-12-11",
+    note: null,
   },
 ];
 
 export const PIPELINE_NOTE =
-  "Selain dua nama di atas, BEI mencatat 7 perusahaan lain dalam antrean registrasi IPO (per 4 Des 2026): 3 bahan baku (basic materials), 2 kesehatan, 1 energi, 1 keuangan. Namanya belum dipublikasikan BEI.";
+  "Selain nama di atas, BEI mencatat 7 perusahaan lain dalam antrean registrasi IPO (per 4 Des 2026): 3 bahan baku (basic materials), 2 kesehatan, 1 energi, 1 keuangan. Namanya belum dipublikasikan BEI.";
 
 /**
  * Origin of the e-IPO system itself. Sources: IDX Annual Report 2020 and the
@@ -557,6 +539,7 @@ export type UpcomingHighlight = { label: string };
  * still waiting for its listing day.
  */
 export function getUpcomingHighlight(ipo: UpcomingIpo, todayIso: string): UpcomingHighlight | null {
+  if (ipo.listingDate && todayIso > ipo.listingDate) return null;
   if (ipo.listingDate) {
     const inDays = dayDiff(todayIso, ipo.listingDate);
     if (inDays >= 0 && inDays <= 3) {

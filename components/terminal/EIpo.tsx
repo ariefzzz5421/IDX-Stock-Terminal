@@ -248,18 +248,42 @@ function UpcomingCard({ ipo, highlight }: { ipo: UpcomingIpo; highlight: Upcomin
   );
 }
 
+/** IPOs in a live phase right now (book building / offering / awaiting listing). */
+export function liveIpos(ipos: UpcomingIpo[]): { ipo: UpcomingIpo; highlight: UpcomingHighlight }[] {
+  const today = jakartaTodayIso();
+  return ipos.flatMap((ipo) => {
+    const highlight = getUpcomingHighlight(ipo, today);
+    return highlight ? [{ ipo, highlight }] : [];
+  });
+}
+
+export function LiveIpoBoard({ ipos }: { ipos: UpcomingIpo[] }) {
+  const live = liveIpos(ipos);
+  if (live.length === 0) return null;
+  return (
+    <div className="grid sm:grid-cols-2">
+      {live.map(({ ipo, highlight }) => (
+        <UpcomingCard key={ipo.ticker} ipo={ipo} highlight={highlight} />
+      ))}
+    </div>
+  );
+}
+
 export function UpcomingIpoBoard({ ipos }: { ipos: UpcomingIpo[] }) {
   const today = jakartaTodayIso();
-  const decorated = ipos.map((ipo) => ({ ipo, highlight: getUpcomingHighlight(ipo, today) }));
-  // Whatever is live right now leads the board.
-  decorated.sort((a, b) => Number(b.highlight != null) - Number(a.highlight != null));
+  // Live IPOs get their own panel at the top; listed ones disappear entirely.
+  const rest = ipos.filter(
+    (ipo) => getUpcomingHighlight(ipo, today) == null && !(ipo.listingDate && today > ipo.listingDate),
+  );
   return (
     <div>
-      <div className="grid sm:grid-cols-2">
-        {decorated.map(({ ipo, highlight }) => (
-          <UpcomingCard key={ipo.ticker} ipo={ipo} highlight={highlight} />
-        ))}
-      </div>
+      {rest.length > 0 ? (
+        <div className="grid sm:grid-cols-2">
+          {rest.map((ipo) => (
+            <UpcomingCard key={ipo.ticker} ipo={ipo} highlight={null} />
+          ))}
+        </div>
+      ) : null}
       <p className="border-t border-rule px-4 py-3 text-xs leading-relaxed text-dim">{PIPELINE_NOTE}</p>
     </div>
   );

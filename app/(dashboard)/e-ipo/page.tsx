@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { requireUser } from "@/lib/auth/session";
 import { Panel } from "@/components/terminal/Panel";
 import Link from "next/link";
-import { IpoSummaryStrip, UpcomingIpoBoard, YearlySummaryTable } from "@/components/terminal/EIpo";
+import { IpoSummaryStrip, LiveIpoBoard, UpcomingIpoBoard, YearlySummaryTable, liveIpos } from "@/components/terminal/EIpo";
 import { EIpoBoard } from "@/components/terminal/EIpoBoard";
 import { PAST_IPOS_ALL, UPCOMING_IPOS, getPastIpoRows } from "@/lib/e-ipo";
 
@@ -18,8 +18,18 @@ export default async function EIpoPage() {
   const rows = await getPastIpoRows();
 
 
+  const hasLive = liveIpos(UPCOMING_IPOS).length > 0;
+
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-px">
+      {hasLive ? (
+        <div className="arsir-frame">
+          <Panel title="E-IPO Live" meta="Sedang berjalan" titleClassName="text-[13px] font-black tracking-[0.12em]" bodyClassName="">
+            <LiveIpoBoard ipos={UPCOMING_IPOS} />
+          </Panel>
+        </div>
+      ) : null}
+
       <Panel title="E-IPO" meta={`2020 – 2026 · ${PAST_IPOS_ALL.length} IPO tercatat`} bodyClassName="">
         <IpoSummaryStrip />
       </Panel>
