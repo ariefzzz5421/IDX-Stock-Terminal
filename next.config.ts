@@ -2,8 +2,17 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1"],
+  compress: true,
+  poweredByHeader: false,
+  experimental: {
+    optimizePackageImports: ["lucide-react", "recharts"],
+  },
   images: {
+    formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 86400,
     remotePatterns: [
+      { protocol: "https", hostname: "flagcdn.com", pathname: "/**" },
+      { protocol: "https", hostname: "companiesmarketcap.com", pathname: "/**" },
       {
         protocol: "https",
         hostname: "s3-symbol-logo.tradingview.com",

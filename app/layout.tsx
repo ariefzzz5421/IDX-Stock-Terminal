@@ -33,6 +33,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
       className={`${jetbrainsMono.variable} ${plexMono.variable} h-full antialiased`}
     >
+      <head>
+        <link rel="preconnect" href="https://flagcdn.com" />
+        <link rel="preconnect" href="https://s3-symbol-logo.tradingview.com" />
+        <link rel="dns-prefetch" href="https://companiesmarketcap.com" />
+      </head>
       <body className="min-h-full flex flex-col">
         <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('idx-theme');document.documentElement.dataset.theme=t==='light'?'light':'dark';document.documentElement.style.colorScheme=t==='light'?'light':'dark';document.documentElement.lang=localStorage.getItem('idx-language')==='en'?'en':'id';if(sessionStorage.getItem('idx-opening-seen-v1')==='1')document.documentElement.dataset.idxSplash='skip'}catch(e){}" }} />
         <OpeningSplash />
