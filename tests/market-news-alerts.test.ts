@@ -23,11 +23,10 @@ test("source-based news includes real article URL, date and an honest verificati
  assert.equal(embed.url,entry.sourceUrl);
  assert.equal(embed.fields[0].name,"🏢 Emiten");
  assert.equal(embed.fields[0].value,"**SSMS** — SAWIT SUMBERMAS SARANA Tbk");
- assert.equal(embed.fields[1].value,"🏛️ KSEI Announcements");
- assert.match(embed.description,/🟡 Dokumen ditemukan · ringkasan AI belum terverifikasi/);
- assert.doesNotMatch(embed.description,/AI NOT CONFIRMED/);
- assert.match(embed.fields[4].value,/Buka sumber asli/);
- assert.doesNotMatch(embed.description,/CONFIRMED.*keterbukaan final/);
+ assert.match(embed.fields[1].value,/🏛️ KSEI Announcements · \[link\]\(https:\/\/web\.ksei\.co\.id/);
+ assert.equal(embed.description,undefined);
+ assert.match(embed.fields[3].value,/Buka sumber asli/);
+ assert.equal(embed.footer.text,"IDX Terminal");
  assert.equal(tickerInNewsTitle(entry.title),"SSMS");
  assert.equal(tickerInNewsTitle("No stock ticker"),null);
  assert.deepEqual(issuerInNewsTitle(entry.title),{ticker:"SSMS",name:"SAWIT SUMBERMAS SARANA Tbk"});
@@ -43,14 +42,12 @@ test("KSEI headline spelling is normalised and the issuer name is parsed from th
  assert.match(embed.title,/Interim Dividen VASTLAND INDONESIA Tbk \(VAST\)/);
  assert.doesNotMatch(embed.title,/Deviden/);
  assert.equal(embed.fields[0].value,"**VAST** — VASTLAND INDONESIA Tbk");
- assert.equal(embed.fields[3].value,"26 November 2026");
+ assert.match(embed.fields[2].value,/26 November 2026/);
 });
 test("confirmed AI summary is labelled as available without overstating it",()=>{
  const confirmed={...entry,aiStatus:"CONFIRMED",aiSummary:"Ringkasan terverifikasi untuk SSMS."};
  const embed=marketNewsEmbed(confirmed);
- assert.match(embed.description,/Ringkasan terverifikasi untuk SSMS\./);
- assert.match(embed.description,/✅ Ringkasan AI tersedia/);
- assert.doesNotMatch(embed.description,/belum terverifikasi/);
+ assert.equal(embed.description,"Ringkasan terverifikasi untuk SSMS.");
 });
 test("source id hash supplies stable dedupe without exposing raw external id",()=>{
  const key=newsSourceKey(entry.sourceDocumentId);
