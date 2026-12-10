@@ -6,6 +6,8 @@ import { StockTable } from "@/components/terminal/StockTable";
 import { ExpandableBoard, MarketBoard } from "@/components/terminal/MarketBoard";
 import { ResizableSplit } from "@/components/terminal/ResizableSplit";
 import { MarketVolumeTape } from "@/components/terminal/MarketVolumeTape";
+import { GlobalTape } from "@/components/terminal/GlobalTape";
+import { getGlobalTape } from "@/lib/market-data/global-tape";
 import { getMarketActivity } from "@/lib/market-data/trending";
 import { getUiLanguage, uiCopy } from "@/lib/ui-language";
 import { snapshotBoards, withMarketSnapshot } from "@/lib/market-data/boards";
@@ -24,13 +26,14 @@ export default async function DashboardPage() {
   const language = await getUiLanguage();
   const copy = uiCopy[language];
   const user = await requireUser();
-  const [watchlist, gainers, losers, active, counts, activity] = await Promise.all([
+  const [watchlist, gainers, losers, active, counts, activity, globalTape] = await Promise.all([
     watchlistRows(user.id),
     topGainers(10),
     topLosers(10),
     mostActiveByVolume(10),
     boardCounts(),
     getMarketActivity(),
+    getGlobalTape(),
   ]);
   const snapshot = snapshotBoards(activity);
   const hasSnapshot = activity.allStocks.length > 0;
@@ -41,6 +44,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
+    <GlobalTape quotes={globalTape} />
     <MarketVolumeTape stocks={activity.byVolume} />
     <ResizableSplit
       storageKey="dashboard"

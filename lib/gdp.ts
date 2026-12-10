@@ -10,6 +10,7 @@ import "server-only";
 
 export type GdpCountry = {
   code: string;
+  iso2: string | null;
   name: string;
   gdp: number;
   growth: number | null;
@@ -43,7 +44,7 @@ async function wb(path: string): Promise<{ meta: { lastupdated?: string }; rows:
   return { meta: body[0] ?? {}, rows: body[1] ?? [] };
 }
 
-async function realCountryCodes(): Promise<Set<string>> {
+async function realCountryCodes(): Promise<Map<string, string | null>> {
   const response = await fetch(`${WB}/country?format=json&per_page=400`, {
     next: { revalidate: 604_800 },
     signal: AbortSignal.timeout(10_000),
@@ -51,12 +52,12 @@ async function realCountryCodes(): Promise<Set<string>> {
   if (!response.ok) throw new Error(`World Bank ${response.status}`);
   const body = (await response.json()) as [
     unknown,
-    { id: string; region?: { value?: string } }[] | null,
+    { id: string; iso2Code?: string; region?: { value?: string } }[] | null,
   ];
-  return new Set(
+  return new Map(
     (body[1] ?? [])
       .filter((c) => c.region?.value && c.region.value !== "Aggregates")
-      .map((c) => c.id),
+      .map((c) => [c.id, c.iso2Code?.toLowerCase() ?? null] as const),
   );
 }
 
@@ -95,6 +96,7 @@ export async function getGdpData(): Promise<GdpData | null> {
     const ranked: GdpCountry[] = (byYear.get(year) ?? [])
       .map((row) => ({
         code: row.countryiso3code as string,
+        iso2: codes.get(row.countryiso3code as string) ?? null,
         name: row.country?.value ?? (row.countryiso3code as string),
         gdp: row.value as number,
         growth: growth.get(row.countryiso3code as string) ?? null,

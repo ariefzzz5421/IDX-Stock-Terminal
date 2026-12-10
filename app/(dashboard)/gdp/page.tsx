@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { requireUser } from "@/lib/auth/session";
 import { Panel } from "@/components/terminal/Panel";
 import { getGdpData } from "@/lib/gdp";
+import { GdpChart } from "@/components/terminal/GdpChart";
 
 export const metadata: Metadata = { title: "GDP — IDX Terminal" };
 export const dynamic = "force-dynamic";
@@ -33,7 +34,6 @@ export default async function GdpPage() {
   }
 
   const idn = data.indonesia;
-  const maxHistory = Math.max(...data.indonesiaHistory.map((h) => h.gdp));
   const maxTop = data.top20[0]?.gdp ?? 1;
 
   return (
@@ -71,16 +71,8 @@ export default async function GdpPage() {
             <p className="font-display text-[11px] font-black uppercase tracking-[0.1em] text-dim">
               GDP Indonesia {data.indonesiaHistory[0]?.year}–{data.year}
             </p>
-            <div className="mt-3 flex h-28 items-end gap-1">
-              {data.indonesiaHistory.map((h) => (
-                <div key={h.year} className="group flex min-w-0 flex-1 flex-col items-center gap-1" title={`${h.year}: ${fmtGdp(h.gdp)} · tumbuh ${fmtGrowth(h.growth)}`}>
-                  <div
-                    className={`w-full transition-all group-hover:brightness-125 ${h.year === data.year ? "bg-gradient-to-t from-amber to-rose-400" : "bg-gradient-to-t from-cyan-600/70 to-cyan-400/70"}`}
-                    style={{ height: `${Math.max(4, (h.gdp / maxHistory) * 100)}%` }}
-                  />
-                  <span className="text-[9px] tabular-nums text-dim">{String(h.year).slice(2)}</span>
-                </div>
-              ))}
+            <div className="mt-3">
+              <GdpChart points={data.indonesiaHistory} />
             </div>
           </div>
         </Panel>
@@ -96,9 +88,15 @@ export default async function GdpPage() {
                 className={`flex items-center gap-3 border-b border-rule/60 px-4 py-2.5 last:border-0 ${isIdn ? "bg-amber/10 shadow-[inset_3px_0_0_0_var(--color-amber)]" : ""}`}
               >
                 <span className={`w-7 shrink-0 text-right font-display text-sm font-bold tabular-nums ${isIdn ? "text-amber" : "text-dim"}`}>{index + 1}</span>
+                {country.iso2 ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={`https://flagcdn.com/w80/${country.iso2}.png`} alt={`Bendera ${country.name}`} width={32} height={24} loading="lazy" className="h-6 w-8 shrink-0 border border-rule object-cover" />
+                ) : (
+                  <span className="grid h-6 w-8 shrink-0 place-items-center border border-rule text-[9px] font-bold text-dim">{country.code}</span>
+                )}
                 <div className="min-w-0 flex-1">
                   <p className={`truncate text-sm font-bold ${isIdn ? "text-amber" : "text-ink-hi"}`}>
-                    {country.name} {isIdn ? "🇮🇩" : ""}
+                    {country.name}
                     <span className="ml-2 text-[11px] font-semibold uppercase tracking-wide text-dim">{country.code}</span>
                   </p>
                   <div className="mt-1 h-1.5 w-full bg-rule/50">
