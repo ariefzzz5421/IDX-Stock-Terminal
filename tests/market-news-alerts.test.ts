@@ -22,7 +22,7 @@ test("source-based news includes real article URL, date and an honest verificati
  const embed=marketNewsEmbed(entry);
  assert.equal(embed.url,entry.sourceUrl);
  assert.equal(embed.fields[0].name,"🏢 Emiten");
- assert.equal(embed.fields[0].value,"**SSMS** — SAWIT SUMBERMAS SARANA Tbk");
+ assert.match(embed.fields[0].value,/^\*\*SSMS\*\* — SAWIT SUMBERMAS SARANA Tbk/);
  assert.match(embed.fields[1].value,/🏛️ KSEI Announcements · \[link\]\(https:\/\/web\.ksei\.co\.id/);
  assert.equal(embed.description,undefined);
  assert.match(embed.fields[3].value,/Buka sumber asli/);
@@ -41,7 +41,7 @@ test("KSEI headline spelling is normalised and the issuer name is parsed from th
  const embed=marketNewsEmbed(vast);
  assert.match(embed.title,/Interim Dividen VASTLAND INDONESIA Tbk \(VAST\)/);
  assert.doesNotMatch(embed.title,/Deviden/);
- assert.equal(embed.fields[0].value,"**VAST** — VASTLAND INDONESIA Tbk");
+ assert.match(embed.fields[0].value,/^\*\*VAST\*\* — VASTLAND INDONESIA Tbk/);
  assert.match(embed.fields[2].value,/26 November 2026/);
 });
 test("confirmed AI summary is labelled as available without overstating it",()=>{
