@@ -101,8 +101,11 @@ export default async function StockPage({ params }: PageProps<"/asset/[ticker]">
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-px">
-      <section className="min-w-0 bg-panel px-4 py-4 sm:px-5">
-        <div className="grid min-w-0 gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
+      <section className="relative min-w-0 bg-panel px-4 py-4 sm:px-5">
+        <div className="absolute right-4 top-4 sm:right-5">
+          <WatchlistToggle code={code} initiallyWatched={Boolean(watched)} />
+        </div>
+        <div className="min-w-0 pr-12">
           <div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-3">
             <div className="flex min-w-0 items-center gap-3.5">
               <CompanyLogo code={fresh.code} logoUrl={fresh.logoUrl} size="lg" />
@@ -127,24 +130,13 @@ export default async function StockPage({ params }: PageProps<"/asset/[ticker]">
               </div>
             </div>
           </div>
-          <div className="flex justify-end sm:justify-self-end">
-            <WatchlistToggle code={code} initiallyWatched={Boolean(watched)} />
-          </div>
         </div>
 
-        <dl className="mt-5 grid min-w-0 grid-cols-2 gap-px border border-rule bg-rule sm:grid-cols-4">
-          <div className="bg-panel-hi px-3 py-2.5">
-            <Stat k="Penutupan lalu" v={formatPrice(fresh.prevClose)} />
-          </div>
-          <div className="bg-panel-hi px-3 py-2.5">
-            <Stat k="Volume · sesi harian" v={dailyTrading.volume === null ? "N/D" : `${new Intl.NumberFormat("id-ID").format(dailyTrading.volume)} lembar`} />
-          </div>
-          <div className="bg-panel-hi px-3 py-2.5">
-            <Stat k={dailyTrading.estimatedValue ? "Nilai transaksi · estimasi" : "Nilai transaksi · harian"} v={dailyTrading.value === null ? "N/D" : formatValue(dailyTrading.value)} />
-          </div>
-          <div className="bg-panel-hi px-3 py-2.5">
-            <Stat k="Kapitalisasi pasar" v={formatValue(marketCap)} />
-          </div>
+        <dl className="mt-4 grid min-w-0 grid-cols-2 gap-4 border-t border-rule pt-4 sm:grid-cols-4">
+          <Stat k="Penutupan lalu" v={formatPrice(fresh.prevClose)} />
+          <Stat k="Volume · sesi harian" v={dailyTrading.volume === null ? "N/D" : `${new Intl.NumberFormat("id-ID").format(dailyTrading.volume)} lembar`} />
+          <Stat k={dailyTrading.estimatedValue ? "Nilai transaksi · estimasi" : "Nilai transaksi · harian"} v={dailyTrading.value === null ? "N/D" : formatValue(dailyTrading.value)} />
+          <Stat k="Kapitalisasi pasar" v={formatValue(marketCap)} />
         </dl>
       </section>
       {/* Foreign Flow (StockDailyFlow) and Corporate Intelligence are hidden
@@ -389,7 +381,7 @@ function Fact({
 function Stat({ k, v }: { k: string; v: string }) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
-      <dt className="text-micro font-bold uppercase tracking-[0.08em] text-ink">{k}</dt>
+      <dt className="font-display text-[11px] font-black uppercase tracking-[0.08em] text-ink-hi">{k}</dt>
       <dd className="break-words text-sm text-ink">{v}</dd>
     </div>
   );

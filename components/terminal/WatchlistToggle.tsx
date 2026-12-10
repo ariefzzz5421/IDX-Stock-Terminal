@@ -44,14 +44,14 @@ export function WatchlistToggle({
       disabled={busy}
       aria-label={watched ? `Hapus ${code} dari pantauan` : `Tambahkan ${code} ke pantauan`}
       aria-pressed={watched}
-      className={`inline-flex shrink-0 items-center gap-1.5 border px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] transition-colors disabled:opacity-50 ${
+      title={watched ? "Di watchlist" : "Tambah ke watchlist"}
+      className={`inline-flex shrink-0 items-center justify-center border p-2 transition-colors disabled:opacity-50 ${
         watched
           ? "border-amber bg-amber/15 text-amber hover:bg-amber/25"
           : "border-rule-hi bg-panel-hi text-ink-hi hover:border-amber hover:text-amber"
       }`}
     >
-      <Star aria-hidden="true" className="h-3.5 w-3.5" fill={watched ? "currentColor" : "none"} />
-      Watchlist
+      <Star aria-hidden="true" className="h-5 w-5" fill={watched ? "currentColor" : "none"} />
     </button>
   );
 }
