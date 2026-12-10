@@ -215,7 +215,6 @@ export function ProfileForm(props: Props) {
                 </div>
               </div>
             )}
-            )}
           </div>
         )}
       </div>
