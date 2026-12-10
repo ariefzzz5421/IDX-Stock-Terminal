@@ -88,13 +88,25 @@ export function IpoSummaryStrip() {
     },
   ];
 
+  // One topic per row, top to bottom — label left, big value right, sub below.
   return (
-    <div className="grid grid-cols-2 gap-px bg-rule xl:grid-cols-4">
-      {stats.map((stat) => (
-        <div key={stat.label} className="bg-panel px-4 py-3">
-          <p className="text-micro font-semibold uppercase leading-relaxed tracking-[0.1em] text-dim">{stat.label}</p>
-          <p className="mt-1 break-words font-display text-[21px] font-bold leading-tight tabular-nums text-ink-hi sm:text-2xl">{stat.value}</p>
-          <p className="mt-0.5 text-[11px] leading-snug text-ink">{stat.sub}</p>
+    <div className="flex flex-col">
+      {stats.map((stat, index) => (
+        <div
+          key={stat.label}
+          className={`group flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-panel-hi ${index > 0 ? "border-t border-rule/60" : ""}`}
+        >
+          <span
+            aria-hidden="true"
+            className="h-9 w-1 shrink-0 bg-gradient-to-b from-amber via-rose-400 to-cyan-400 opacity-80 transition-opacity group-hover:opacity-100"
+          />
+          <div className="min-w-0 flex-1">
+            <p className="font-display text-[11px] font-black uppercase tracking-[0.1em] text-dim">{stat.label}</p>
+            <p className="mt-0.5 text-[11px] leading-snug text-ink">{stat.sub}</p>
+          </div>
+          <p className="shrink-0 text-right font-display text-[21px] font-bold leading-tight tabular-nums text-ink-hi sm:text-2xl">
+            {stat.value}
+          </p>
         </div>
       ))}
     </div>
