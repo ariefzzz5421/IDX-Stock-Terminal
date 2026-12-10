@@ -81,13 +81,6 @@ export function GdpChart({ points }: { points: Point[] }) {
             </span>
           </p>
         </div>
-        <div className="flex shrink-0 gap-1">
-          <button type="button" onClick={() => zoom(0.6)} aria-label="Perbesar chart" className="grid h-9 w-9 place-items-center border border-rule font-display text-base font-black text-dim transition-transform hover:border-amber hover:text-amber active:scale-95">+</button>
-          <button type="button" onClick={() => zoom(1.7)} aria-label="Perkecil chart" className="grid h-9 w-9 place-items-center border border-rule font-display text-base font-black text-dim transition-transform hover:border-amber hover:text-amber active:scale-95">−</button>
-          {zoomed ? (
-            <button type="button" onClick={() => setView({ start: 0, end: points.length - 1 })} className="h-9 border border-rule px-2 text-[11px] font-bold text-dim transition-transform hover:border-amber hover:text-amber active:scale-95">Reset</button>
-          ) : null}
-        </div>
       </div>
       <svg
         ref={svgRef}
@@ -176,7 +169,6 @@ export function GdpChart({ points }: { points: Point[] }) {
           );
         })}
       </svg>
-      <p className="text-[11px] text-dim">Seret untuk menggeser · cubit/scroll atau tombol +/− untuk zoom</p>
     </div>
   );
 }

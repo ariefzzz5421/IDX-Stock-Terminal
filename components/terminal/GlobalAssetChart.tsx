@@ -154,8 +154,11 @@ export function GlobalAssetChart({ slug }: { slug: string }) {
             const rect = svgRef.current?.getBoundingClientRect();
             if (drag && rect && Math.abs(e.clientX - drag.x) > 2) {
               const span = drag.end - drag.start;
-              const shift = -((e.clientX - drag.x) / rect.width) * span;
-              setView(clampView(drag.start + shift, drag.end + shift));
+              if (span < points.length - 1) {
+                const shift = -((e.clientX - drag.x) / rect.width) * span;
+                setView(clampView(drag.start + shift, drag.end + shift));
+              }
+              scrub(e.clientX);
             } else if (!drag) {
               scrub(e.clientX);
             }
