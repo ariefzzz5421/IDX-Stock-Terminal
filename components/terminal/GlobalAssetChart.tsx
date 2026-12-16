@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { InlineBrandLoader } from "@/components/branding/InlineBrandLoader";
 
 type Point = { t: number; close: number };
 const RANGES = ["1M", "6M", "1Y", "5Y", "MAX"] as const;
@@ -111,7 +112,7 @@ export function GlobalAssetChart({ slug }: { slug: string }) {
             ) : null}
           </>
         ) : (
-          <span className="text-sm text-dim">{error ?? "Memuat chart…"}</span>
+          error ? <span className="text-sm text-dim">{error}</span> : <InlineBrandLoader size="md" label="Memuat chart"/>
         )}
         <div className="ml-auto flex gap-1">
           <button type="button" onClick={() => zoom(0.55)} aria-label="Perbesar chart" className="grid min-h-9 w-9 place-items-center border border-rule font-display text-base font-black text-dim transition-transform hover:border-amber hover:text-amber active:scale-95">+</button>

@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineBrandLoader } from "@/components/branding/InlineBrandLoader";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -77,7 +78,7 @@ export function StreamFeed({ initialPosts, initialCursor, canInteract, viewerUse
     finally { setLoading(false); }
   }
   const posts = [...initialPosts, ...extra];
-  return <div className="space-y-3">{posts.length ? posts.map((post) => <StreamCard key={post.id} post={post} canInteract={canInteract} viewerUsername={viewerUsername} />) : <div className="border border-rule bg-panel p-8 text-center text-sm text-dim">Belum ada posting. Jadilah yang pertama membagikan pandangan saham.</div>}{paginated && cursor && <button type="button" onClick={more} disabled={loading} className="min-h-11 w-full border border-rule-hi bg-panel-hi text-xs font-bold text-cyan disabled:opacity-50">{loading ? "Memuat…" : "Muat posting berikutnya"}</button>}{error && <p role="alert" className="text-xs text-down">{error}</p>}</div>;
+  return <div className="space-y-3">{posts.length ? posts.map((post) => <StreamCard key={post.id} post={post} canInteract={canInteract} viewerUsername={viewerUsername} />) : <div className="border border-rule bg-panel p-8 text-center text-sm text-dim">Belum ada posting. Jadilah yang pertama membagikan pandangan saham.</div>}{paginated && cursor && <button type="button" onClick={more} disabled={loading} className="min-h-11 w-full border border-rule-hi bg-panel-hi text-xs font-bold text-cyan disabled:opacity-50">{loading ? <InlineBrandLoader size="sm" label="Memuat"/> : "Muat posting berikutnya"}</button>}{error && <p role="alert" className="text-xs text-down">{error}</p>}</div>;
 }
 
 export function StreamCard({ post, canInteract, viewerUsername }: { post: StreamPostView; canInteract: boolean; viewerUsername: string }) {

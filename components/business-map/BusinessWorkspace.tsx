@@ -11,7 +11,8 @@ import { MARKET_CAP_AS_OF, MARKET_CAP_SNAPSHOT } from "@/data/business-locations
 import { formatValue } from "@/lib/format";
 import { BusinessCompanyLogo } from "./BusinessCompanyLogo";
 
-const BusinessMap = dynamic(() => import("./BusinessMap"), { ssr: false, loading: () => <div className="grid h-full place-items-center bg-panel text-sm text-dim">Memuat peta Indonesia… Daftar lokasi tetap tersedia.</div> });
+import { InlineBrandLoader } from "@/components/branding/InlineBrandLoader";
+const BusinessMap = dynamic(() => import("./BusinessMap"), { ssr: false, loading: () => <div className="grid h-full min-h-[220px] place-items-center bg-panel"><InlineBrandLoader size="lg" label="Memuat peta Indonesia"/></div> });
 
 type Props = { locations: BusinessLocation[]; preview?: boolean };
 export function BusinessWorkspace({ locations, preview = false }: Props) {

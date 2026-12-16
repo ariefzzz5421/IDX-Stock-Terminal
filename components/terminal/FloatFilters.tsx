@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
+import { InlineBrandLoader } from "@/components/branding/InlineBrandLoader";
 
 export type FloatSort = "lowest-float" | "largest-float" | "market-cap";
 
@@ -54,6 +55,6 @@ export function FloatFilters({ query, sort }: { query: string; sort: FloatSort }
       <option value="largest-float">Float Terbesar</option>
       <option value="market-cap">Market cap terbesar</option>
     </select>
-    <span aria-live="polite" className="text-micro text-dim sm:w-16">{pending ? "Memuat…" : ""}</span>
+    <span aria-live="polite" className="text-micro text-dim sm:w-16">{pending ? <InlineBrandLoader size="sm" label="Memuat filter"/> : ""}</span>
   </div>;
 }

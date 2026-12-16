@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { CHART_RANGES, type ChartRange } from "@/lib/chart-ranges";
 import { Chart, type ChartCandle } from "./Chart";
+import { InlineBrandLoader } from "@/components/branding/InlineBrandLoader";
+import { AnimatePresence, motion } from "motion/react";
 
 export function ChartRangeSelector({ code, initialCandles }: { code: string; initialCandles: ChartCandle[] }) {
   const [range, setRange] = useState<ChartRange>("1D");
@@ -45,7 +47,7 @@ export function ChartRangeSelector({ code, initialCandles }: { code: string; ini
 
   return <div className="min-w-0">
     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule px-3 py-2">
-      <p className="min-w-0 text-micro text-dim">Tertunda · {loading ? "Memuat…" : `${candles.length} batang`}</p>
+      <p className="min-w-0 text-micro text-dim">Tertunda · {loading ? "…" : `${candles.length} batang`}</p>
       <label className="flex min-w-0 items-center gap-2 text-micro text-dim">Time frame
         <select value={range} onChange={(event) => {
           const next = event.target.value as ChartRange;
@@ -58,6 +60,6 @@ export function ChartRangeSelector({ code, initialCandles }: { code: string; ini
       </label>
     </div>
     {error && <p role="alert" className="border-b border-rule px-3 py-2 text-xs text-down">{error}</p>}
-    {loading ? <div className="grid h-[25rem] place-items-center text-xs text-dim">Memuat riwayat harga…</div> : <Chart candles={candles} intraday={["1H", "4H", "1D", "1W"].includes(range)} />}
+    <AnimatePresence mode="wait">{loading ? <motion.div key="l" exit={{opacity:0}} transition={{duration:.15}} className="grid h-[25rem] place-items-center"><InlineBrandLoader size="lg" label="Memuat riwayat harga"/></motion.div> : <motion.div key={range} initial={{opacity:0,y:6}} animate={{opacity:1,y:0}} transition={{duration:.25,ease:[.22,1,.36,1]}}><Chart candles={candles} intraday={["1H", "4H", "1D", "1W"].includes(range)} /></motion.div>}</AnimatePresence>
   </div>;
 }

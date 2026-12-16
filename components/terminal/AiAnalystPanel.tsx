@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineBrandLoader } from "@/components/branding/InlineBrandLoader";
 import { useState } from "react";
 import { BrainCircuit, RefreshCw } from "lucide-react";
 import type { AnalystFact, MarketBrief } from "@/lib/ai-analyst";
@@ -46,7 +47,7 @@ export function AiAnalystPanel({ initial, configured }: { initial: MarketBrief; 
       <span className="text-ink-hi">{brief.universeCount} stocks scanned</span>
       <span className="text-dim">Snapshot: {timestamp} WIB</span>
       <span className="text-dim">AI ringkasan pasar: {providerConfigured ? "aktif" : "opsional · belum dikonfigurasi"}</span>
-      <button type="button" onClick={refresh} disabled={loading} className="ml-auto inline-flex min-h-9 items-center gap-2 border border-amber px-3 text-amber hover:bg-amber/10 disabled:opacity-50"><RefreshCw aria-hidden="true" className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />{loading ? "Updating…" : providerConfigured ? "Generate analysis" : "Refresh snapshot"}</button>
+      <button type="button" onClick={refresh} disabled={loading} className="ml-auto inline-flex min-h-9 items-center gap-2 border border-amber px-3 text-amber hover:bg-amber/10 disabled:opacity-50">{loading ? <InlineBrandLoader size="sm" label="Memperbarui analisis"/> : <RefreshCw aria-hidden="true" className="h-3.5 w-3.5" />}{loading ? "Updating…" : providerConfigured ? "Generate analysis" : "Refresh snapshot"}</button>
     </div>
 
     <section className="border-b border-rule p-4 sm:p-6">

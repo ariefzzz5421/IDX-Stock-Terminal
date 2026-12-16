@@ -1,3 +1,2 @@
-export default function Loading() {
-  return <main className="min-w-0 flex-1 bg-panel p-5 text-sm text-dim" role="status">Memuat riset dan riwayat harga…</main>;
-}
+import { InlineBrandLoader } from "@/components/branding/InlineBrandLoader";
+export default function Loading(){return <main className="grid min-h-[220px] min-w-0 flex-1 place-items-center bg-panel p-5" role="status"><InlineBrandLoader size="lg" label="Memuat riset"/></main>;}

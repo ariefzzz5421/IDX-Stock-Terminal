@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineBrandLoader } from "@/components/branding/InlineBrandLoader";
 import Link from "next/link";
 import { useState } from "react";
 import { UserPlus, UserCheck, UserX, Check, Search } from "lucide-react";
@@ -55,7 +56,7 @@ export function FriendsDirectory({ initial, canManage }: { initial: Page; canMan
   return <div className="space-y-3">
     <form onSubmit={(event) => { event.preventDefault(); void load(search.trim()); }} className="flex gap-2"><label className="min-w-0 flex-1"><span className="sr-only">Cari teman atau akun</span><input value={search} onChange={(event) => setSearch(event.target.value)} maxLength={40} placeholder="Cari username atau nama" className="min-h-11 w-full border border-rule-hi bg-panel px-3 text-sm text-ink-hi outline-none focus:border-amber" /></label><button type="submit" disabled={loading} aria-label="Cari akun" className="grid min-h-11 min-w-11 place-items-center border border-amber text-amber disabled:opacity-50"><Search className="h-4 w-4" /></button></form>
     {page.users.length ? page.users.map((user) => <div key={user.username} className="flex min-w-0 flex-wrap items-center gap-3 border border-rule bg-panel p-3 sm:p-4"><StreamAvatar url={user.avatarUrl} name={user.displayName || user.username} /><div className="min-w-0 flex-1"><Link href={`/stream/user/${encodeURIComponent(user.username)}`} className="block truncate text-sm font-bold text-ink-hi hover:text-amber">{user.displayName || user.username}</Link><p className="truncate text-xs text-cyan">@{user.username}</p></div><FriendAction username={user.username} initialState={user.state} canManage={canManage} /></div>) : <p className="border border-rule bg-panel p-5 text-sm text-dim">Belum ada akun yang cocok.</p>}
-    {page.nextCursor && <button type="button" disabled={loading} onClick={() => void load(appliedQuery, true)} className="min-h-11 w-full border border-rule-hi text-xs text-cyan disabled:opacity-50">{loading ? "Memuat…" : "Muat akun berikutnya"}</button>}
+    {page.nextCursor && <button type="button" disabled={loading} onClick={() => void load(appliedQuery, true)} className="min-h-11 w-full border border-rule-hi text-xs text-cyan disabled:opacity-50">{loading ? <InlineBrandLoader size="sm" label="Memuat"/> : "Muat akun berikutnya"}</button>}
     {error && <p role="alert" className="text-xs text-down">{error}</p>}
   </div>;
 }

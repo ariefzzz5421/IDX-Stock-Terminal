@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { JetBrains_Mono, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import "leaflet/dist/leaflet.css";
 import { OpeningSplash } from "@/components/branding/OpeningSplash";
+import { RouteProgressBar } from "@/components/branding/RouteProgressBar";
 
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
@@ -40,6 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full flex flex-col">
         <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('idx-theme');document.documentElement.dataset.theme=t==='light'?'light':'dark';document.documentElement.style.colorScheme=t==='light'?'light':'dark';document.documentElement.lang=localStorage.getItem('idx-language')==='en'?'en':'id';if(sessionStorage.getItem('idx-opening-seen-v1')==='1')document.documentElement.dataset.idxSplash='skip'}catch(e){}" }} />
+        <Suspense fallback={null}><RouteProgressBar /></Suspense>
         <OpeningSplash />
         {children}
       </body>
