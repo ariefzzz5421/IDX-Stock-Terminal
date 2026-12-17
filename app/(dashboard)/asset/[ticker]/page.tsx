@@ -100,7 +100,7 @@ export default async function StockPage({ params }: PageProps<"/asset/[ticker]">
 
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-px">
+    <div className="flex min-h-0 flex-1 flex-col gap-px pb-24">
       <section className="relative min-w-0 bg-panel px-4 py-4 sm:px-5">
         <div className="absolute right-4 top-4 sm:right-5">
           <WatchlistToggle code={code} initiallyWatched={Boolean(watched)} />
@@ -132,7 +132,7 @@ export default async function StockPage({ params }: PageProps<"/asset/[ticker]">
           </div>
         </div>
 
-        <dl className="mt-4 grid min-w-0 grid-cols-2 gap-4 border-t border-rule pt-4 sm:grid-cols-4">
+        <dl className="mt-4 grid min-w-0 grid-cols-2 gap-4 border-t border-rule pt-4">
           <Stat k="Penutupan lalu" v={formatPrice(fresh.prevClose)} />
           <Stat k="Volume · sesi harian" v={dailyTrading.volume === null ? "N/D" : `${new Intl.NumberFormat("id-ID").format(dailyTrading.volume)} lembar`} />
           <Stat k={dailyTrading.estimatedValue ? "Nilai transaksi · estimasi" : "Nilai transaksi · harian"} v={dailyTrading.value === null ? "N/D" : formatValue(dailyTrading.value)} />
@@ -143,30 +143,6 @@ export default async function StockPage({ params }: PageProps<"/asset/[ticker]">
           from the frontend for now — components, data and queries are kept
           intact so they can be switched back on. */}
 
-      <Panel
-        title="Ringkasan Harga & Keuangan"
-        meta={
-          details?.financials.source && !/yahoo/i.test(details.financials.source)
-            ? `${details.financials.source} · ${details.financials.currency ?? "mata uang N/D"}`
-            : details?.financials.source
-              ? (details.financials.currency ?? "mata uang N/D")
-              : "Data keuangan publik belum tersedia"
-        }
-        bodyClassName=""
-      >
-        <div className="grid grid-cols-2 gap-4 p-4 sm:grid-cols-3 xl:grid-cols-6">
-          <Stat k="Harga terakhir" v={formatPrice(fresh.lastPrice)} />
-          <Stat k="Kapitalisasi pasar" v={formatValue(marketCap)} />
-          <Stat k="P/E (historis)" v={formatRatio(details?.quote.trailingPE)} />
-          <Stat k="Pendapatan" v={financialValue(details?.financials.totalRevenue, details?.financials.currency)} />
-          <Stat k="Laba bersih" v={financialValue(details?.financials.netIncome, details?.financials.currency)} />
-          <Stat k="Arus kas bebas" v={financialValue(details?.financials.freeCashflow, details?.financials.currency)} />
-        </div>
-        <p className="border-t border-rule px-4 py-2 text-micro text-dim">
-          Angka menggunakan mata uang laporan emiten di atas; periode dapat berbeda antar emiten. N/D berarti sumber tidak menyediakan angka atau mata uang.
-        </p>
-      </Panel>
-
       <ResizableSplit
         storageKey="stock-orderbook"
         resizableSide="right"
@@ -176,7 +152,6 @@ export default async function StockPage({ params }: PageProps<"/asset/[ticker]">
           <Panel
             title="Grafik"
             className="h-full"
-            meta="Tertunda"
             bodyClassName="min-h-[25rem]"
           >
             <ChartRangeSelector key={code} code={code} initialCandles={candles} />
@@ -216,14 +191,23 @@ export default async function StockPage({ params }: PageProps<"/asset/[ticker]">
                 <Stat k="Terendah harian" v={formatPrice(details?.quote.low)} />
                 <Stat k="Tertinggi 52 minggu" v={formatPrice(details?.quote.week52High)} />
                 <Stat k="Terendah 52 minggu" v={formatPrice(details?.quote.week52Low)} />
-                <Stat k="P/E" v={formatRatio(details?.quote.trailingPE)} />
-                <Stat k="P/B" v={formatRatio(details?.quote.priceToBook)} />
-                <Stat k="Imbal hasil dividen" v={formatOptionalPct(details?.quote.dividendYield)} />
               </dl>
             </div>
           </Panel>
         }
       />
+
+      <Panel title="Valuasi & Keuangan" meta={details?.financials.source && !/yahoo/i.test(details.financials.source) ? `${details.financials.source} · ${details.financials.currency ?? "mata uang N/D"}` : details?.financials.currency ?? "mata uang N/D"} bodyClassName="">
+        <div className="grid grid-cols-2 gap-4 p-4 sm:grid-cols-3">
+          <Stat k="P/E (historis)" v={formatRatio(details?.quote.trailingPE)} />
+          <Stat k="P/B" v={formatRatio(details?.quote.priceToBook)} />
+          <Stat k="Imbal hasil dividen" v={formatOptionalPct(details?.quote.dividendYield)} />
+          <Stat k="Pendapatan" v={financialValue(details?.financials.totalRevenue, details?.financials.currency)} />
+          <Stat k="Laba bersih" v={financialValue(details?.financials.netIncome, details?.financials.currency)} />
+          <Stat k="Arus kas bebas" v={financialValue(details?.financials.freeCashflow, details?.financials.currency)} />
+        </div>
+        <details className="border-t border-rule px-4 py-2 text-micro text-dim"><summary className="cursor-pointer text-cyan">Disclaimer data</summary><p className="mt-1 leading-relaxed">Angka menggunakan mata uang laporan emiten; periode dapat berbeda antar emiten. N/D berarti sumber tidak menyediakan angka atau mata uang. Data tertunda, bukan rekomendasi investasi.</p></details>
+      </Panel>
 
       <div className="grid gap-px xl:grid-cols-[minmax(0,1.25fr)_minmax(22rem,0.75fr)]">
         <Panel
@@ -237,7 +221,7 @@ export default async function StockPage({ params }: PageProps<"/asset/[ticker]">
               <div>
                 <h3 className="text-sm font-semibold text-ink-hi">{fresh.name}</h3>
                 <p className="mt-2 max-w-4xl text-sm leading-6 text-dim">
-                  {companySummaryId({ name: fresh.name, code: fresh.code, sector: details?.sector ?? fresh.sector, marketCap: fresh.marketCap, isListed: fresh.isListed })}
+                  {companySummaryId({ name: fresh.name, code: fresh.code, sector: details?.sector ?? fresh.sector, marketCap: null, isListed: fresh.isListed })}
                 </p>
                 {details?.summary && <details className="mt-3 max-w-4xl border-l-2 border-rule-hi pl-3 text-xs text-dim"><summary className="cursor-pointer text-cyan">Uraian kegiatan usaha dari sumber asli</summary><p className="mt-2 whitespace-pre-line leading-relaxed">{details.summary}</p></details>}
               </div>
@@ -277,6 +261,7 @@ export default async function StockPage({ params }: PageProps<"/asset/[ticker]">
           bodyClassName=""
         >
           <div className="p-5">
+            <span className="mb-3 inline-block rounded-sm border border-cyan/40 px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-cyan">KSEI</span>
             <OwnershipBar
               local={details?.ownership.localPct ?? null}
               foreign={details?.ownership.foreignPct ?? null}

@@ -43,3 +43,14 @@ export function LanguageControl() {
     </div>
   );
 }
+
+export function LanguageToggle() {
+  const router = useRouter();
+  const language = useProfileLanguage();
+  const next = language === "id" ? "en" : "id";
+  return <button type="button" aria-label={language === "id" ? "Switch to English" : "Ganti ke Bahasa Indonesia"} title={language === "id" ? "English" : "Bahasa Indonesia"}
+    onClick={() => { localStorage.setItem("idx-language", next); document.cookie = `idx-language=${next}; Path=/; Max-Age=31536000; SameSite=Lax`; document.documentElement.lang = next; window.dispatchEvent(new Event("idx-language-change")); router.refresh(); }}
+    className="flex min-h-11 shrink-0 items-center gap-1 border-r border-rule px-2 text-[11px] font-bold text-ink transition-colors hover:bg-panel-hi hover:text-amber">
+    <span aria-hidden="true" className="text-sm leading-none">{language === "id" ? "🇮🇩" : "🇬🇧"}</span>{language.toUpperCase()}
+  </button>;
+}

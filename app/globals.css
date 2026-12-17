@@ -372,3 +372,10 @@ button:not(:disabled):active, a[href]:active {
 @media (max-width: 640px) {
   .route-veil { backdrop-filter: blur(6px) saturate(130%); -webkit-backdrop-filter: blur(6px) saturate(130%); }
 }
+
+/* Theme wipe: new theme reveals left-to-right over the old snapshot. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 2; animation: idx-theme-wipe 450ms ease-in-out both; }
+@keyframes idx-theme-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; } }

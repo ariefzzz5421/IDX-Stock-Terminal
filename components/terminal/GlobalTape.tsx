@@ -40,6 +40,10 @@ function AssetIcon({ icon }: { icon: GlobalQuote["icon"] }) {
       return (
         <span className="grid h-7 w-7 shrink-0 place-items-center bg-[#0033a0] font-display text-[9px] font-black text-white">S&amp;P</span>
       );
+    case "nikkei": return <span className="grid h-7 w-7 shrink-0 place-items-center bg-white font-display text-[10px] font-black text-[#bc002d]">日</span>;
+    case "hsi": return <span className="grid h-7 w-7 shrink-0 place-items-center bg-[#de2910] font-display text-[9px] font-black text-white">HS</span>;
+    case "stoxx": return <span className="grid h-7 w-7 shrink-0 place-items-center bg-[#003399] font-display text-[9px] font-black text-[#ffcc00]">EU</span>;
+    case "ftse": return <span className="grid h-7 w-7 shrink-0 place-items-center bg-[#012169] font-display text-[9px] font-black text-white">UK</span>;
     case "ihsg":
       return (
         <span className="grid h-7 w-7 shrink-0 place-items-center bg-[#e30613] font-display text-[9px] font-black italic text-white">IDX</span>
@@ -70,7 +74,7 @@ export function GlobalTape({ quotes }: { quotes: GlobalQuote[] }) {
   );
   return (
     <div className="block border-y border-rule">
-      <div className="market-tape-window flex w-full min-w-0 bg-rule" aria-label="Pasar global: S&P 500, IHSG, emas, batu bara, minyak, Bitcoin">
+      <div className="market-tape-window flex w-full min-w-0 bg-rule" aria-label="Pasar global: indeks utama, IHSG, emas, batu bara, minyak, Bitcoin">
         <div className="market-tape-track" style={{ animationDuration: "38s" }}>
           {[0, 1, 2, 3, 4, 5].map(group)}
         </div>

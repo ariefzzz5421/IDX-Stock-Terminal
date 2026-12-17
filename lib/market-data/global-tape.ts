@@ -6,12 +6,16 @@ export type GlobalQuote = {
   sub: string;
   price: number | null;
   changePct: number | null;
-  icon: "spx" | "ihsg" | "gold" | "coal" | "oil" | "btc";
+  icon: "spx" | "ihsg" | "gold" | "coal" | "oil" | "btc" | "nikkei" | "hsi" | "stoxx" | "ftse";
   usd: boolean;
 };
 
 const ASSETS = [
   { id: "spx", label: "S&P 500", sub: "Indeks AS", tv: "SP:SPX", icon: "spx", usd: false },
+  { id: "nikkei", label: "Nikkei 225", sub: "Indeks Jepang", tv: "TVC:NI225", icon: "nikkei", usd: false },
+  { id: "hsi", label: "Hang Seng", sub: "Indeks Hong Kong", tv: "TVC:HSI", icon: "hsi", usd: false },
+  { id: "stoxx", label: "EURO STOXX 50", sub: "Indeks Eurozone", tv: "TVC:SX5E", icon: "stoxx", usd: false },
+  { id: "ftse", label: "FTSE 100", sub: "Indeks Inggris", tv: "TVC:UKX", icon: "ftse", usd: false },
   { id: "ihsg", label: "IHSG", sub: "Indeks BEI", tv: "IDX:COMPOSITE", icon: "ihsg", usd: false },
   { id: "gold", label: "GOLD", sub: "Emas · US$/oz", tv: "TVC:GOLD", icon: "gold", usd: true },
   { id: "coal", label: "COAL", sub: "Newcastle · US$/t", tv: "ICEEUR:ATW1!", icon: "coal", usd: true },
