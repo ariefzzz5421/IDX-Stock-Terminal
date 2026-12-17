@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import { NAV_ITEMS } from "@/lib/navigation";
 import { useProfileLanguage } from "@/components/profile/LanguageControl";
 
@@ -14,22 +14,22 @@ const INDONESIAN_LABELS: Record<string, string> = {
   "/ai-analyst": "AI Analyst", "/alert": "Alert", "/extension": "Extension", "/bei": "BEI", "/sejarah": "Sejarah", "/suspensi": "Suspensi", "/delisting": "Delisting", "/panduan": "Panduan", "/research": "Research", "/stream": "Stream", "/account": "Profil",
 };
 
-const extensionIndex = NAV_ITEMS.findIndex((item) => item.href === "/extension");
 
 export function Nav({ preview = false, headerTrigger = false, desktopOnly = false, showAlert = false }: { preview?: boolean; headerTrigger?: boolean; desktopOnly?: boolean; showAlert?: boolean }) {
   const pathname = usePathname();
   const language = useProfileLanguage();
   const [open, setOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   const drawer = useRef<HTMLElement>(null);
   const labelFor = (href: string, fallback: string) => language === "id" ? INDONESIAN_LABELS[href] ?? fallback : fallback;
   const hrefFor = (href: string) => preview && href === "/dashboard" ? "/preview" : preview && href === "/lokasi-bisnis" ? "/preview/lokasi-bisnis" : href;
   const isActive = (href: string) => pathname === hrefFor(href) || (hrefFor(href) !== "/preview" && pathname.startsWith(`${hrefFor(href)}/`));
-  const visibleItems = showAlert ? NAV_ITEMS : NAV_ITEMS.filter((item) => item.href !== "/alert");
-  const visibleExtensionIndex = visibleItems.findIndex((item) => item.href === "/extension");
-  const PRIMARY_ITEMS = visibleItems.slice(0, visibleExtensionIndex + 1);
-  const MORE_ITEMS = visibleItems.slice(visibleExtensionIndex + 1);
+  const visibleItems = NAV_ITEMS.filter((item) => item.href !== "/extension" && (showAlert || item.href !== "/alert"));
+  const PRIMARY_HREFS = ["/dashboard", "/watchlist", "/top10", "/market", "/news", "/gdp", "/ai-analyst"];
+  const PRIMARY_ITEMS = PRIMARY_HREFS.map((href) => visibleItems.find((item) => item.href === href)).filter((item): item is NonNullable<typeof item> => Boolean(item));
+  const MORE_ITEMS = visibleItems.filter((item) => !PRIMARY_HREFS.includes(item.href));
   const activeItem = visibleItems.find((item) => isActive(item.href));
 
   useEffect(() => {
@@ -72,6 +72,10 @@ export function Nav({ preview = false, headerTrigger = false, desktopOnly = fals
         const active = isActive(tab.href);
         return <Link key={tab.href} href={hrefFor(tab.href)} aria-label={label} title={label} aria-current={active ? "page" : undefined} className={`flex min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap px-2 py-2 text-xs font-semibold uppercase tracking-[0.06em] transition-colors ${active ? "bg-panel font-bold text-amber shadow-[inset_0_-2px_0_0_var(--color-amber)]" : "bg-panel-hi text-ink hover:bg-panel hover:text-ink-hi"}`}><tab.icon aria-hidden="true" className="h-3.5 w-3.5 shrink-0" /><span className="hidden min-[1280px]:inline min-[1600px]:hidden">{shortLabel}</span><span className="hidden min-[1600px]:inline">{label}</span></Link>;
       })}
+      <div className="relative flex min-w-0 flex-1">
+        <button type="button" aria-haspopup="menu" aria-expanded={moreOpen} onClick={() => setMoreOpen(!moreOpen)} className={`flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap px-2 py-2 text-xs font-semibold uppercase tracking-[0.06em] transition-colors ${MORE_ITEMS.some((item) => isActive(item.href)) ? "bg-panel font-bold text-amber shadow-[inset_0_-2px_0_0_var(--color-amber)]" : "bg-panel-hi text-ink hover:bg-panel hover:text-ink-hi"}`}>{language === "id" ? "Lainnya" : "More"}<ChevronDown aria-hidden="true" className="h-3.5 w-3.5 shrink-0" /></button>
+        {moreOpen && <><button type="button" aria-label="Tutup menu lainnya" className="fixed inset-0 z-40 cursor-default" onClick={() => setMoreOpen(false)} /><div role="menu" className="absolute right-0 top-full z-50 grid w-56 grid-cols-1 border border-rule-hi bg-panel shadow-2xl">{MORE_ITEMS.map((item) => { const active = isActive(item.href); return <Link key={item.href} role="menuitem" href={hrefFor(item.href)} aria-current={active ? "page" : undefined} onClick={() => setMoreOpen(false)} className={`flex min-h-10 items-center gap-2.5 px-3 text-xs font-semibold uppercase tracking-wider ${active ? "bg-amber/10 font-bold text-amber" : "text-ink hover:bg-panel-hi hover:text-ink-hi"}`}><item.icon aria-hidden="true" className="h-4 w-4 shrink-0" />{labelFor(item.href, item.label)}</Link>; })}</div></>}
+      </div>
     </nav>}
 
     {open && <div id="mobile-terminal-menu" className="fixed inset-0 z-[100]">
@@ -81,11 +85,7 @@ export function Nav({ preview = false, headerTrigger = false, desktopOnly = fals
         <div className="min-h-0 flex-1 overflow-y-auto p-2">
           {visibleItems.map((item) => {
             const active = isActive(item.href);
-            return <Link key={item.href} href={hrefFor(item.href)} aria-current={active ? "page" : undefined} onClick={() => setOpen(false)} className={`flex min-h-12 items-center gap-3 border-l-2 px-3 text-sm font-semibold lg:hidden ${active ? "border-amber bg-amber/10 font-bold text-amber" : "border-transparent text-ink hover:bg-panel-hi hover:text-ink-hi"}`}><item.icon aria-hidden="true" className="h-4 w-4 shrink-0" />{labelFor(item.href, item.label)}</Link>;
-          })}
-          {MORE_ITEMS.map((item) => {
-            const active = isActive(item.href);
-            return <Link key={`desktop-${item.href}`} href={hrefFor(item.href)} aria-current={active ? "page" : undefined} onClick={() => setOpen(false)} className={`hidden min-h-12 items-center gap-3 border-l-2 px-3 text-sm font-semibold lg:flex ${active ? "border-amber bg-amber/10 font-bold text-amber" : "border-transparent text-ink hover:bg-panel-hi hover:text-ink-hi"}`}><item.icon aria-hidden="true" className="h-4 w-4 shrink-0" />{labelFor(item.href, item.label)}</Link>;
+            return <Link key={item.href} href={hrefFor(item.href)} aria-current={active ? "page" : undefined} onClick={() => setOpen(false)} className={`flex min-h-12 items-center gap-3 border-l-2 px-3 text-sm font-semibold ${active ? "border-amber bg-amber/10 font-bold text-amber" : "border-transparent text-ink hover:bg-panel-hi hover:text-ink-hi"}`}><item.icon aria-hidden="true" className="h-4 w-4 shrink-0" />{labelFor(item.href, item.label)}</Link>;
           })}
         </div>
       </nav>

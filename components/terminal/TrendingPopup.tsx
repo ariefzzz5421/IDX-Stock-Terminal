@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { ChevronRight, Flame, Grip, Maximize2, Minimize2, Puzzle, SlidersHorizontal } from "lucide-react";
+import { ChevronRight, Flame, Grip, Maximize2, Minimize2, SlidersHorizontal } from "lucide-react";
 import { CompanyLogo } from "./CompanyLogo";
 import { directionClass, formatPct, formatPrice, formatValue, formatVolume } from "@/lib/format";
 import type { MarketCapFilter, TrendingStock } from "@/lib/market-data/trending";
@@ -39,6 +40,8 @@ function matchesCap(stock: TrendingStock, filter: MarketCapFilter) {
 
 export function TrendingPopup({ stocks, byMarketCap, demo = false, initialMinimized = false }: Props) {
   const language = useProfileLanguage();
+  const pathname = usePathname();
+  const onAsset = pathname.startsWith("/asset/");
   const [expanded, setExpanded] = useState(!demo && !initialMinimized);
   const [wide, setWide] = useState(false);
   const [timeframe, setTimeframe] = useState<Timeframe>("day");
@@ -78,18 +81,17 @@ export function TrendingPopup({ stocks, byMarketCap, demo = false, initialMinimi
   }
 
   if (!expanded) {
-    return <button type="button" onClick={openPanel} aria-label="Buka Top 10 Trending" title="Buka Top 10 Trending" className="fixed right-0 top-1/2 z-40 flex min-h-12 w-9 -translate-y-1/2 items-center justify-center border border-r-0 border-amber-dim bg-panel-hi text-amber shadow-lg transition-colors hover:bg-panel sm:w-10">
+    return <button type="button" onClick={openPanel} aria-label="Buka Top 10 Trending" title="Buka Top 10 Trending" className={`fixed right-0 top-1/2 z-40 flex ${onAsset ? "lg:hidden" : ""} min-h-12 w-9 -translate-y-1/2 items-center justify-center border border-r-0 border-amber-dim bg-panel-hi text-amber shadow-lg transition-colors hover:bg-panel sm:w-10`}>
       <Flame aria-hidden="true" className="h-5 w-5" />
     </button>;
   }
 
-  return <aside aria-label="Top 10 Trending" style={position ? { left: position.left, top: position.top, right: "auto", bottom: "auto" } : undefined} className={`fixed bottom-3 right-3 z-40 max-h-[calc(100dvh-1.5rem)] overflow-hidden border border-rule-hi bg-panel shadow-[0_12px_42px_#0009] sm:bottom-5 sm:right-5 ${wide ? "w-[min(38rem,calc(100dvw-1.5rem))]" : "w-[min(24rem,calc(100dvw-1.5rem))]"}`}>
+  return <aside aria-label="Top 10 Trending" style={position ? { left: position.left, top: position.top, right: "auto", bottom: "auto" } : undefined} className={`fixed bottom-3 right-3 z-40 ${onAsset ? "lg:hidden" : ""} max-h-[calc(100dvh-1.5rem)] overflow-hidden border border-rule-hi bg-panel shadow-[0_12px_42px_#0009] sm:bottom-5 sm:right-5 ${wide ? "w-[min(38rem,calc(100dvw-1.5rem))]" : "w-[min(24rem,calc(100dvw-1.5rem))]"}`}>
     <div className="flex items-center gap-2 bg-panel-hi px-2 py-2">
       <button type="button" onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} aria-label="Drag Trending panel" title="Drag panel" className="grid h-9 w-7 shrink-0 touch-none place-items-center text-dim hover:text-amber"><Grip aria-hidden="true" className="h-4 w-4" /></button>
       <Flame aria-hidden="true" className="h-4 w-4 shrink-0 text-amber" />
       <div className="min-w-0 flex-1"><div className="font-display text-xs font-bold uppercase tracking-widest text-amber">Top 10 Trending</div><div className="line-clamp-2 text-micro text-dim">{demo ? language === "id" ? "Data contoh · bukan harga pasar" : "Sample data · not market prices" : language === "id" ? "Peringkat volume harian · data tertunda" : "Daily volume rank · delayed data"}</div></div>
       <button type="button" onClick={() => { setWide(!wide); setPosition(null); }} aria-label={wide ? "Perkecil panel Trending" : "Perlebar panel Trending"} title={wide ? "Perkecil panel" : "Perlebar panel"} className="grid h-9 w-9 shrink-0 place-items-center border border-rule text-ink hover:text-amber">{wide ? <Minimize2 aria-hidden="true" className="h-4 w-4" /> : <Maximize2 aria-hidden="true" className="h-4 w-4" />}</button>
-      {!demo && <Link href="/extension" aria-label="Pengaturan Extension" title="Pengaturan Extension" className="grid h-9 w-9 shrink-0 place-items-center border border-rule text-ink hover:text-amber"><Puzzle aria-hidden="true" className="h-4 w-4" /></Link>}
       <button type="button" onClick={closePanel} aria-label="Minimalkan Top 10 Trending" title="Minimalkan panel" className="grid h-9 w-9 shrink-0 place-items-center border border-rule text-ink hover:text-amber"><ChevronRight aria-hidden="true" className="h-4 w-4" /></button>
     </div>
     <div className="grid grid-cols-2 gap-2 border-y border-rule px-3 py-2 text-micro text-dim">

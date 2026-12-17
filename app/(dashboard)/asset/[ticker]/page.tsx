@@ -19,6 +19,8 @@ import { ChartRangeSelector } from "@/components/terminal/ChartRange";
 import { getYahooRangeOHLCV } from "@/lib/market-data/yahoo";
 import { CompanyLogo } from "@/components/terminal/CompanyLogo";
 import { WatchlistToggle } from "@/components/terminal/WatchlistToggle";
+import { AssetSideTabs } from "@/components/terminal/AssetSideTabs";
+import { getMarketActivity } from "@/lib/market-data/trending";
 import { ShareholderList } from "@/components/terminal/ShareholderList";
 import { shareholdersFor } from "@/lib/shareholders";
 import {
@@ -66,12 +68,14 @@ export default async function StockPage({ params }: PageProps<"/asset/[ticker]">
     select: { id: true, title: true, category: true, priority: true, status: true, publishedAt: true },
   });
 
-  const [quote, details, candles, watched, intelligence] = await Promise.all([
+  const activityPromise = getMarketActivity().catch(() => null);
+  const [quote, details, candles, watched, intelligence, activity] = await Promise.all([
     quotePromise,
     detailsPromise,
     candlesPromise,
     watchedPromise,
     intelligencePromise,
+    activityPromise,
   ]);
   const namedShareholders = shareholdersFor(code);
   const dailyTrading = selectDailyTrading(details?.dailyTrading, quote, quote?.source ?? marketData.name);
@@ -102,10 +106,7 @@ export default async function StockPage({ params }: PageProps<"/asset/[ticker]">
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-px pb-24">
       <section className="relative min-w-0 bg-panel px-4 py-4 sm:px-5">
-        <div className="absolute right-4 top-4 sm:right-5">
-          <WatchlistToggle code={code} initiallyWatched={Boolean(watched)} />
-        </div>
-        <div className="min-w-0 pr-12">
+        <div className="min-w-0">
           <div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-3">
             <div className="flex min-w-0 items-center gap-3.5">
               <CompanyLogo code={fresh.code} logoUrl={fresh.logoUrl} size="lg" />
@@ -122,8 +123,9 @@ export default async function StockPage({ params }: PageProps<"/asset/[ticker]">
             </div>
 
             <div className="min-w-0 border-l-2 border-rule-hi pl-4">
-              <div className="font-display text-2xl font-bold leading-none tabular-nums text-ink-hi">
-                {formatPrice(fresh.lastPrice)}
+              <div className="flex items-center gap-2">
+                <span className="font-display text-2xl font-bold leading-none tabular-nums text-ink-hi">{formatPrice(fresh.lastPrice)}</span>
+                <WatchlistToggle code={code} initiallyWatched={Boolean(watched)} />
               </div>
               <div className={`mt-1.5 text-sm font-medium ${directionClass(change)}`}>
                 <span className="text-micro text-dim">1D</span> &nbsp; {formatChange(change)} &nbsp; {formatPct(fresh.lastChangePct)}
@@ -158,12 +160,7 @@ export default async function StockPage({ params }: PageProps<"/asset/[ticker]">
           </Panel>
         }
         right={
-          <Panel
-            title="Bid / Offer Terbaik"
-            className="h-full scroll-mt-3"
-            meta={details?.orderBook.source && !/yahoo/i.test(details.orderBook.source) ? `${details.orderBook.source} · snapshot` : details?.orderBook.source ? "snapshot" : "tidak tersedia"}
-            bodyClassName=""
-          >
+          <AssetSideTabs trending={activity?.byMarketCap.all ?? []} bidOffer={<>
             <div id="orderbook" className="scroll-mt-28 p-4">
               <div className="grid grid-cols-2 gap-px bg-rule">
                 <OrderSide
@@ -193,7 +190,7 @@ export default async function StockPage({ params }: PageProps<"/asset/[ticker]">
                 <Stat k="Terendah 52 minggu" v={formatPrice(details?.quote.week52Low)} />
               </dl>
             </div>
-          </Panel>
+          </>} />
         }
       />
 
