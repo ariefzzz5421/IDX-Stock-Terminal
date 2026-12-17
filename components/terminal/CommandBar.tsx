@@ -37,7 +37,12 @@ export function CommandBar({ stocks }: { stocks: StockOption[] }) {
     return () => window.removeEventListener("keydown", focusSearch);
   }, []);
 
+  const lastGoRef = useRef(0);
   function go(code: string) {
+    // Pointer-down and the synthesized click can both fire for one tap.
+    const now = Date.now();
+    if (now - lastGoRef.current < 500) return;
+    lastGoRef.current = now;
     setValue("");
     setOpen(false);
     setError("");
@@ -80,7 +85,7 @@ export function CommandBar({ stocks }: { stocks: StockOption[] }) {
       {open && value.trim() && (
         <div id="ticker-suggestions" role="listbox" aria-label={language === "id" ? "Hasil pencarian saham" : "Stock search results"} className="absolute inset-x-0 top-full z-[100] max-h-80 overflow-y-auto border border-rule-hi bg-panel shadow-xl">
           {matches.length ? matches.map((stock, index) => (
-            <button key={stock.code} id={`ticker-option-${index}`} role="option" aria-selected={index === active} type="button" onMouseEnter={() => setActive(index)} onClick={() => go(stock.code)} className={`flex w-full min-w-0 items-center gap-3 border-b border-rule px-3 py-2 text-left text-xs hover:bg-panel-hi ${index === active ? "bg-panel-hi text-amber" : "text-ink"}`}>
+            <button key={stock.code} id={`ticker-option-${index}`} role="option" aria-selected={index === active} type="button" onMouseEnter={() => setActive(index)} onPointerDown={(event) => { event.preventDefault(); go(stock.code); }} onClick={() => go(stock.code)} className={`flex w-full min-w-0 items-center gap-3 border-b border-rule px-3 py-2 text-left text-xs hover:bg-panel-hi ${index === active ? "bg-panel-hi text-amber" : "text-ink"}`}>
               <CompanyLogo code={stock.code} logoUrl={stock.logoUrl} size="sm" /><strong className="w-12 shrink-0 text-amber">{stock.code}</strong><span className="min-w-0 truncate">{stock.name}</span>
             </button>
           )) : <p className="px-3 py-2 text-xs text-dim">{language === "id" ? "Tidak ada saham yang cocok." : "No matching stocks."}</p>}

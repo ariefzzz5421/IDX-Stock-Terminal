@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Panel } from "./Panel";
 import { StockTable, type StockRow } from "./StockTable";
 import type { UiLanguage } from "@/lib/ui-language";
 
@@ -13,7 +14,16 @@ export type BoardCategory = {
 
 /** Category dropdown board with Show more (10 → 30). New categories can be
  * appended to the list without touching this component. */
-export function MarketBoard({
+const RIBBON_BY_CATEGORY: Record<string, string> = {
+  gainers: "panel-header-gain",
+  losers: "panel-header-loss",
+  "best-pe": "panel-header-cyan",
+  "most-profitable": "panel-header-amber",
+  "best-earnings": "panel-header-violet",
+};
+
+/** MarketBoard inside a Panel whose header ribbon/title follow the category. */
+export function CategoryBoardPanel({
   categories,
   language = "id",
   emptyMessage,
@@ -23,6 +33,29 @@ export function MarketBoard({
   emptyMessage?: string;
 }) {
   const [categoryId, setCategoryId] = useState(categories[0]?.id ?? "");
+  const category = categories.find((c) => c.id === categoryId) ?? categories[0];
+  return (
+    <Panel title={category?.label ?? "Top gainers"} headerClassName={RIBBON_BY_CATEGORY[category?.id ?? ""] ?? "panel-header-gain"}>
+      <MarketBoard categories={categories} language={language} emptyMessage={emptyMessage} categoryId={categoryId} onCategoryChange={setCategoryId} />
+    </Panel>
+  );
+}
+
+export function MarketBoard({
+  categories,
+  language = "id",
+  emptyMessage,
+  categoryId: controlledId,
+  onCategoryChange,
+}: {
+  categories: BoardCategory[];
+  language?: UiLanguage;
+  emptyMessage?: string;
+  categoryId?: string;
+  onCategoryChange?: (id: string) => void;
+}) {
+  const [internalId, setInternalId] = useState(categories[0]?.id ?? "");
+  const categoryId = controlledId ?? internalId;
   const [expanded, setExpanded] = useState(false);
   const category = categories.find((c) => c.id === categoryId) ?? categories[0];
   const rows = category ? category.rows.slice(0, expanded ? 30 : 10) : [];
@@ -34,7 +67,7 @@ export function MarketBoard({
           Kategori
           <select
             value={category?.id ?? ""}
-            onChange={(e) => { setCategoryId(e.target.value); setExpanded(false); }}
+            onChange={(e) => { setInternalId(e.target.value); onCategoryChange?.(e.target.value); setExpanded(false); }}
             aria-label="Kategori papan saham"
             className="border border-rule bg-panel px-2.5 py-2 text-xs font-bold normal-case tracking-normal text-ink outline-none transition-colors hover:border-dim focus:border-amber"
           >

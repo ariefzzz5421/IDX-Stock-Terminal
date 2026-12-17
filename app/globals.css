@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Dark is the default theme; light opts in via data-theme="light". */
+@custom-variant dark (&:where(html:not([data-theme="light"]) *));
+
 /* IDX Terminal design tokens. Amber denotes selection; green/red denote price. */
 @theme {
   --color-void: #08090c;
@@ -85,6 +88,13 @@ body {
 .panel-header-gain h2 { color: var(--color-up); }
 .panel-header-loss { background: color-mix(in srgb, var(--color-down) 15%, var(--color-panel-hi)); border-bottom-color: color-mix(in srgb, var(--color-down) 40%, var(--color-rule)); }
 .panel-header-loss h2 { color: var(--color-down); }
+.panel-header-cyan { background: color-mix(in srgb, var(--color-cyan) 15%, var(--color-panel-hi)); border-bottom-color: color-mix(in srgb, var(--color-cyan) 40%, var(--color-rule)); }
+.panel-header-cyan h2 { color: var(--color-cyan); }
+.panel-header-amber { background: color-mix(in srgb, var(--color-amber) 15%, var(--color-panel-hi)); border-bottom-color: color-mix(in srgb, var(--color-amber) 40%, var(--color-rule)); }
+.panel-header-amber h2 { color: var(--color-amber); }
+.panel-header-violet { --ribbon-violet: #a78bfa; background: color-mix(in srgb, var(--ribbon-violet) 15%, var(--color-panel-hi)); border-bottom-color: color-mix(in srgb, var(--ribbon-violet) 40%, var(--color-rule)); }
+.panel-header-violet h2 { color: var(--ribbon-violet); }
+html[data-theme="light"] .panel-header-violet { --ribbon-violet: #6d28d9; }
 .business-page { width: 100%; }
 .business-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .business-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
@@ -92,8 +102,8 @@ body {
 .business-sidebar-close, .business-sidebar-trigger, .business-sidebar-backdrop { display: none; }
 .business-home-tape { display: flex; scrollbar-width: thin; scrollbar-color: var(--color-amber-dim) var(--color-panel-hi); }
 .business-home-tape > a { flex: 0 0 12rem; }
-.market-tape-window { overflow: hidden; position: relative; isolation: isolate; }
-.market-tape-track { display: flex; width: max-content; animation: market-tape-drift 75s linear infinite; will-change: transform; }
+.market-tape-window { overflow: hidden; position: relative; isolation: isolate; -webkit-mask-image: linear-gradient(90deg, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent); mask-image: linear-gradient(90deg, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent); }
+.market-tape-track { display: flex; width: max-content; animation: market-tape-drift 32s linear infinite; will-change: transform; }
 .market-tape-group { display: flex; flex: 0 0 auto; gap: 1px; padding-right: 1px; }
 .market-tape-group > a { flex: 0 0 12rem; }
 @keyframes market-tape-drift { from { transform: translate3d(0,0,0); } to { transform: translate3d(-50%,0,0); } }
@@ -148,7 +158,7 @@ body {
     touch-action: pan-y;
   }
   .market-tape-track {
-    animation: market-tape-drift 75s linear infinite;
+    animation: market-tape-drift 32s linear infinite;
     transform: translate3d(0,0,0);
     will-change: transform;
   }

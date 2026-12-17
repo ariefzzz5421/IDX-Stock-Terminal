@@ -51,12 +51,16 @@ function StatusLabel({ row }: { row: StockRow }) {
   >{isSuspended ? "SUSPEND" : row.marketStatus==="ARA_INDICATIVE" ? "ARA" : "ARB"}</span>;
 }
 
-function MobileMetric({ label, children }: { label: string; children: React.ReactNode }) {
-  return <div className="flex min-w-0 items-baseline gap-1.5 leading-[1.45]">
-    <dt className="w-12 shrink-0 text-[11px] font-semibold tracking-wide text-dim">{label}</dt>
-    <span aria-hidden="true" className="text-dimmer">|</span>
-    <dd className="min-w-0 break-words text-[11px] font-medium text-ink">{children}</dd>
-  </div>;
+/** Compact metric badge beside the ticker; label/value follow the board metric. */
+function MetricBadge({ row, metric }: { row: StockRow; metric: "mcap" | "pe" | "profit" | "eps" }) {
+  const label = metric === "pe" ? "P/E" : metric === "eps" ? "EPS" : metric === "profit" ? "PROFIT" : "MCAP";
+  const value = metric === "pe"
+    ? row.peRatio != null ? `${row.peRatio.toLocaleString("id-ID", { maximumFractionDigits: 2 })}x` : "—"
+    : metric === "eps"
+      ? row.eps != null ? row.eps.toLocaleString("id-ID", { maximumFractionDigits: 2 }) : "—"
+      : metric === "profit" ? formatValue(row.netIncome) : formatCompactMarketCap(row.marketCap);
+  const title = metric === "pe" ? "Price / Earnings" : metric === "eps" ? "Earnings per share (Rp)" : metric === "profit" ? "Laba bersih" : "Market Cap";
+  return <span className="inline-flex items-center gap-1 rounded border border-zinc-900/20 bg-zinc-900/[0.05] px-1.5 py-0.5 font-mono leading-none tabular-nums shrink-0 dark:border-white/20 dark:bg-white/[0.08]" title={title}><span className="text-[9.5px] font-semibold tracking-wider text-zinc-500 dark:text-zinc-400">{label}</span><span className="text-[10.5px] font-bold text-zinc-900 dark:text-zinc-100">{value}</span></span>;
 }
 
 /**
@@ -103,19 +107,10 @@ export function StockTable({
               <div className="min-w-0">
                 <Link href={"/asset/" + row.code} className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-x-1.5 gap-y-1 hover:text-amber">
                   <strong className="font-display text-base font-bold tracking-[0.035em] text-ink-hi group-hover:text-amber">{row.code}</strong>
-                  {metric === "mcap" && <span className="rounded-sm border border-rule px-1.5 py-0.5 text-[9px] font-bold leading-none tabular-nums text-dim" title="Market cap">MCAP {formatCompactMarketCap(row.marketCap)}</span>}
+                  <MetricBadge row={row} metric={metric} />
                   <StatusLabel row={row} />
                 </Link>
                 <p className="mt-0.5 truncate text-[11px] leading-4 text-ink" title={row.name}>{row.name}</p>
-                {metric !== "mcap" && <dl className="mt-2 space-y-1">
-                  {metric === "pe" ? (
-                    <MobileMetric label="P/E">{row.peRatio != null ? `${row.peRatio.toLocaleString("id-ID", { maximumFractionDigits: 2 })}x` : "—"}</MobileMetric>
-                  ) : metric === "eps" ? (
-                    <MobileMetric label="EPS">{row.eps != null ? `Rp ${row.eps.toLocaleString("id-ID", { maximumFractionDigits: 2 })}` : "—"}</MobileMetric>
-                  ) : metric === "profit" ? (
-                    <MobileMetric label="Laba">{formatValue(row.netIncome)}</MobileMetric>
-                  ) : null}
-                </dl>}
                 {action && <div className="mt-2">{action(row)}</div>}
               </div>
               <Link href={"/asset/" + row.code} className="ml-1 flex min-w-0 shrink flex-col items-end gap-1 pt-0.5 text-right tabular-nums">

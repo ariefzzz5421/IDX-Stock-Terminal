@@ -3,7 +3,7 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth/session";
 import { Panel } from "@/components/terminal/Panel";
 import { StockTable } from "@/components/terminal/StockTable";
-import { ExpandableBoard, MarketBoard } from "@/components/terminal/MarketBoard";
+import { CategoryBoardPanel, ExpandableBoard } from "@/components/terminal/MarketBoard";
 import { ResizableSplit } from "@/components/terminal/ResizableSplit";
 import { MarketVolumeTape } from "@/components/terminal/MarketVolumeTape";
 import { getMarketActivity } from "@/lib/market-data/trending";
@@ -68,8 +68,7 @@ export default async function DashboardPage() {
       }
       right={
         <div className="grid min-h-0 h-full gap-px lg:grid-cols-2 xl:pr-8">
-          <Panel title="Top gainers" headerClassName="panel-header-gain">
-            <MarketBoard
+          <CategoryBoardPanel
               language={language}
               emptyMessage={copy.noPrice}
               categories={[
@@ -80,7 +79,6 @@ export default async function DashboardPage() {
                 { id: "best-earnings", label: "Best Earnings (EPS)", rows: hasSnapshot ? snapshot.bestEarnings : [], metric: "eps" },
               ]}
             />
-          </Panel>
 
           <Panel title="Top losers" headerClassName="panel-header-loss">
             <ExpandableBoard language={language} rows={hasSnapshot ? snapshot.losers : losers} emptyMessage={copy.noPrice} />
