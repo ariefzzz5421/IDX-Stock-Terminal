@@ -1,6 +1,6 @@
 const SOURCE = "https://www.bi.go.id/id/statistik/indikator/bi-rate.aspx";
-// Verified against the official BI Rate historical table, 21 October 2026.
-const LAST_VERIFIED = { rate: 5.75, date: "21 Oktober 2026", fallback: true };
+// RDG Bank Indonesia 15–16 Desember 2026: BI-Rate naik 25 bps ke 6,25%.
+const LAST_VERIFIED = { rate: 6.25, date: "16 Desember 2026", fallback: true };
 
 async function getBiRate() {
   try {

@@ -3,6 +3,8 @@ import { requireUser } from "@/lib/auth/session";
 import { Panel } from "@/components/terminal/Panel";
 import { GlobalIndexCard, GlobalStockBoard } from "@/components/terminal/GlobalMarket";
 import { getGlobalIndices, getGlobalTopStocks } from "@/lib/market-data/global";
+import { GlobalTape } from "@/components/terminal/GlobalTape";
+import { getGlobalTape } from "@/lib/market-data/global-tape";
 
 export const metadata: Metadata = { title: "Global — IDX Terminal" };
 // Every dashboard page is force-dynamic (the layout's session is per-request);
@@ -13,11 +15,12 @@ export const dynamic = "force-dynamic";
 export default async function GlobalPage() {
   await requireUser();
 
-  const [indices, stocks] = await Promise.all([getGlobalIndices(), getGlobalTopStocks()]);
+  const [indices, stocks, globalTape] = await Promise.all([getGlobalIndices(), getGlobalTopStocks(), getGlobalTape()]);
   const openCount = indices.filter((index) => index.session.open).length;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-px">
+      <GlobalTape quotes={globalTape} />
       <Panel
         title="Global indices"
         meta={`Top 10 world benchmarks · ${openCount} of ${indices.length} sessions open`}
