@@ -103,24 +103,23 @@ export function StockTable({
               <div className="min-w-0">
                 <Link href={"/asset/" + row.code} className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-x-1.5 gap-y-1 hover:text-amber">
                   <strong className="font-display text-base font-bold tracking-[0.035em] text-ink-hi group-hover:text-amber">{row.code}</strong>
+                  {metric === "mcap" && <span className="rounded-sm border border-rule px-1.5 py-0.5 text-[9px] font-bold leading-none tabular-nums text-dim" title="Market cap">MCAP {formatCompactMarketCap(row.marketCap)}</span>}
                   <StatusLabel row={row} />
                 </Link>
-                <p className="mt-0.5 line-clamp-2 break-words text-[11px] leading-4 text-ink" title={row.name}>{row.name}</p>
-                <dl className="mt-2 space-y-1">
+                <p className="mt-0.5 truncate text-[11px] leading-4 text-ink" title={row.name}>{row.name}</p>
+                {metric !== "mcap" && <dl className="mt-2 space-y-1">
                   {metric === "pe" ? (
                     <MobileMetric label="P/E">{row.peRatio != null ? `${row.peRatio.toLocaleString("id-ID", { maximumFractionDigits: 2 })}x` : "—"}</MobileMetric>
                   ) : metric === "eps" ? (
                     <MobileMetric label="EPS">{row.eps != null ? `Rp ${row.eps.toLocaleString("id-ID", { maximumFractionDigits: 2 })}` : "—"}</MobileMetric>
                   ) : metric === "profit" ? (
                     <MobileMetric label="Laba">{formatValue(row.netIncome)}</MobileMetric>
-                  ) : (
-                    <MobileMetric label="MCAP">{formatCompactMarketCap(row.marketCap)}</MobileMetric>
-                  )}
-                </dl>
+                  ) : null}
+                </dl>}
                 {action && <div className="mt-2">{action(row)}</div>}
               </div>
-              <Link href={"/asset/" + row.code} className="ml-1 flex shrink-0 flex-col items-end gap-1 pt-0.5 text-right tabular-nums">
-                <span className="whitespace-nowrap text-lg font-extrabold leading-6 text-ink-hi">{formatPrice(row.lastPrice)}</span>
+              <Link href={"/asset/" + row.code} className="ml-1 flex min-w-0 shrink flex-col items-end gap-1 pt-0.5 text-right tabular-nums">
+                <span className="whitespace-nowrap text-base font-extrabold leading-6 text-ink-hi">{formatPrice(row.lastPrice)}</span>
                 <span className={"whitespace-nowrap text-[11px] font-semibold leading-4 " + directionClass(row.lastChangePct)}>{formatPct(row.lastChangePct)}</span>
               </Link>
             </div>
