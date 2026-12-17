@@ -6,6 +6,7 @@ import { StockTable } from "@/components/terminal/StockTable";
 import { CategoryBoardPanel, ExpandableBoard } from "@/components/terminal/MarketBoard";
 import { ResizableSplit } from "@/components/terminal/ResizableSplit";
 import { MarketVolumeTape } from "@/components/terminal/MarketVolumeTape";
+import { FeedGuard } from "@/components/terminal/FeedGuard";
 import { getMarketActivity } from "@/lib/market-data/trending";
 import { getUiLanguage, uiCopy } from "@/lib/ui-language";
 import { snapshotBoards, withMarketSnapshot } from "@/lib/market-data/boards";
@@ -42,6 +43,14 @@ export default async function DashboardPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
     <MarketVolumeTape stocks={activity.byVolume} />
+    <FeedGuard
+      feedKey="dashboard-activity"
+      label={language === "id" ? "Feed pasar" : "Market feed"}
+      hasData={hasSnapshot}
+      stale={Boolean(activity.stale)}
+      staleAt={activity.staleAt}
+      snapshot={activity.byVolume.slice(0, 5).map((s) => `${s.code}  ${s.lastPrice ?? "—"}  vol ${s.volume.toLocaleString("id-ID")}`)}
+    />
     <ResizableSplit
       storageKey="dashboard"
       defaultWidth={340}

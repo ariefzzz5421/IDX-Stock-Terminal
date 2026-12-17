@@ -2,9 +2,10 @@ import Link from "next/link";
 import { CompanyLogo } from "./CompanyLogo";
 import { directionClass, formatPct, formatPrice } from "@/lib/format";
 import type { TrendingStock } from "@/lib/market-data/trending";
+import { FeedUnavailableStrip } from "@/components/terminal/FeedGuard";
 
 export function MarketVolumeTape({ stocks }: { stocks: TrendingStock[]; demo?: boolean }) {
-  if (!stocks.length) return null;
+  if (!stocks.length) return <FeedUnavailableStrip label="Tape volume" />;
   // Repeat the entries so one group is always wider than any viewport —
   // otherwise the -50% loop point exposes an empty gap on wide screens.
   const repeats = Math.max(1, Math.ceil(16 / stocks.length));

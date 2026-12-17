@@ -1,5 +1,7 @@
 import "server-only";
 
+import { recallLastGood, rememberLastGood, UPSTREAM_TIMEOUT_MS } from "./last-good";
+
 export type IhsgQuote = {
   price: number;
   previousClose: number;
@@ -8,6 +10,9 @@ export type IhsgQuote = {
   asOf: string;
   source: "Yahoo Finance";
   delayed: true;
+  /** True when this is the server last-good snapshot, not a fresh fetch. */
+  stale?: boolean;
+  staleAt?: number;
 };
 
 /** Yahoo identifies ^JKSE as a delayed Jakarta quote. Never label it live. */
@@ -15,7 +20,7 @@ export async function getIhsgQuote(): Promise<IhsgQuote | null> {
   try {
     const response = await fetch(
       "https://query1.finance.yahoo.com/v8/finance/chart/%5EJKSE?interval=1m&range=1d",
-      { headers: { "User-Agent": "Mozilla/5.0 IDX-Terminal/1.0" }, next: { revalidate: 30 }, signal: AbortSignal.timeout(3_000) },
+      { headers: { "User-Agent": "Mozilla/5.0 IDX-Terminal/1.0" }, next: { revalidate: 30 }, signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS) },
     );
     if (!response.ok) throw new Error(`Yahoo IHSG returned ${response.status}`);
     const body = (await response.json()) as { chart?: { result?: Array<{ meta?: Record<string, unknown> }> } };
@@ -25,9 +30,9 @@ export async function getIhsgQuote(): Promise<IhsgQuote | null> {
     const timestamp = meta?.regularMarketTime;
     if (typeof price !== "number" || !Number.isFinite(price) ||
         typeof previousClose !== "number" || !Number.isFinite(previousClose) || previousClose <= 0 ||
-        typeof timestamp !== "number" || !Number.isFinite(timestamp)) return null;
+        typeof timestamp !== "number" || !Number.isFinite(timestamp)) throw new Error("Yahoo IHSG payload incomplete");
     const change = price - previousClose;
-    return {
+    const quote: IhsgQuote = {
       price,
       previousClose,
       change,
@@ -36,8 +41,11 @@ export async function getIhsgQuote(): Promise<IhsgQuote | null> {
       source: "Yahoo Finance",
       delayed: true,
     };
+    rememberLastGood("ihsg", quote);
+    return quote;
   } catch (error) {
     console.error("[ihsg] delayed quote unavailable:", error);
-    return null;
+    const last = recallLastGood<IhsgQuote>("ihsg");
+    return last ? { ...last.value, stale: true, staleAt: last.storedAt } : null;
   }
 }

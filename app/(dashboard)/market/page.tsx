@@ -8,6 +8,7 @@ import { BoardSearch } from "@/components/terminal/BoardSearch";
 import { STOCK_SELECT, boardCounts } from "@/lib/stocks";
 import { getMarketActivity } from "@/lib/market-data/trending";
 import { withMarketSnapshot } from "@/lib/market-data/boards";
+import { FeedGuard } from "@/components/terminal/FeedGuard";
 
 export const metadata: Metadata = { title: "Market — IDX Terminal" };
 export const dynamic = "force-dynamic";
@@ -71,6 +72,14 @@ export default async function MarketPage({
         </p>
       </div>
 
+      <FeedGuard
+        feedKey="market-activity"
+        label="Feed pasar"
+        hasData={activity.allStocks.length > 0}
+        stale={Boolean(activity.stale)}
+        staleAt={activity.staleAt}
+        snapshot={activity.byVolume.slice(0, 5).map((s) => `${s.code}  ${s.lastPrice ?? "—"}  vol ${s.volume.toLocaleString("id-ID")}`)}
+      />
       <StockTable
         rows={withMarketSnapshot(rows, activity)}
         extra="marketCap"

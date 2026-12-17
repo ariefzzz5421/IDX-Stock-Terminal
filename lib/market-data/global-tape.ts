@@ -1,5 +1,7 @@
 import "server-only";
 
+import { recallLastGood, rememberLastGood, UPSTREAM_TIMEOUT_MS } from "./last-good";
+
 export type GlobalQuote = {
   id: string;
   label: string;
@@ -23,8 +25,15 @@ const ASSETS = [
   { id: "btc", label: "BITCOIN", sub: "BTC/USD", tv: "BITSTAMP:BTCUSD", icon: "btc", usd: true },
 ] as const;
 
+export type GlobalTapeResult = {
+  quotes: GlobalQuote[];
+  /** True when quotes are the server last-good snapshot. */
+  stale: boolean;
+  staleAt: number | null;
+};
+
 /** Global tape quotes from the same delayed scanner family as the IDX boards. */
-export async function getGlobalTape(): Promise<GlobalQuote[]> {
+export async function getGlobalTape(): Promise<GlobalTapeResult> {
   try {
     const response = await fetch("https://scanner.tradingview.com/global/scan", {
       method: "POST",
@@ -35,19 +44,25 @@ export async function getGlobalTape(): Promise<GlobalQuote[]> {
         columns: ["name", "close", "change"],
       }),
       next: { revalidate: 90 },
-      signal: AbortSignal.timeout(5_000),
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     });
     if (!response.ok) throw new Error(`Scanner ${response.status}`);
     const body = (await response.json()) as { data?: { s: string; d: unknown[] }[] };
     const bySymbol = new Map((body.data ?? []).map((row) => [row.s, row.d]));
-    return ASSETS.map((asset) => {
+    const quotes = ASSETS.map((asset) => {
       const d = bySymbol.get(asset.tv);
       const price = typeof d?.[1] === "number" ? d[1] : null;
       const changePct = typeof d?.[2] === "number" ? d[2] : null;
       return { id: asset.id, label: asset.label, sub: asset.sub, icon: asset.icon, usd: asset.usd, price, changePct };
     }).filter((q) => q.price != null);
+    if (!quotes.length) throw new Error("Scanner returned no priced assets");
+    rememberLastGood("global-tape", quotes);
+    return { quotes, stale: false, staleAt: null };
   } catch (error) {
     console.error("[global-tape] unavailable:", error);
-    return [];
+    const last = recallLastGood<GlobalQuote[]>("global-tape");
+    return last
+      ? { quotes: last.value, stale: true, staleAt: last.storedAt }
+      : { quotes: [], stale: false, staleAt: null };
   }
 }

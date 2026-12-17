@@ -15,6 +15,8 @@ import "server-only";
  * (stocks) or rendered with "—" (indices) rather than invented.
  */
 
+import { recallLastGood, rememberLastGood, UPSTREAM_TIMEOUT_MS } from "./last-good";
+
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0 Safari/537.36";
 
@@ -134,7 +136,7 @@ async function fetchIndex(def: IndexDef, now: Date): Promise<GlobalIndex> {
     const response = await fetch(url, {
       headers: { "User-Agent": UA, Accept: "application/json" },
       next: { revalidate: 300 },
-      signal: AbortSignal.timeout(6_000),
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     });
     if (!response.ok) throw new Error(`Yahoo chart ${def.symbol} returned ${response.status}`);
 
@@ -161,10 +163,14 @@ async function fetchIndex(def: IndexDef, now: Date): Promise<GlobalIndex> {
       }
     }
 
-    return { ...base, level, change, changePct, spark: closes };
+    const index = { ...base, level, change, changePct, spark: closes };
+    if (level !== null) rememberLastGood(`global-index:${def.symbol}`, index);
+    return index;
   } catch (error) {
     console.warn(`[global] index ${def.symbol} unavailable:`, error);
-    return base;
+    const last = recallLastGood<GlobalIndex>(`global-index:${def.symbol}`);
+    // Keep the live session clock; only the numbers are last-good.
+    return last ? { ...last.value, session: base.session } : base;
   }
 }
 
@@ -195,6 +201,9 @@ export type GlobalStocksResult = {
   tracked: number;
   /** Epoch ms of the fetch that produced these rows. */
   fetchedAt: number;
+  /** True when rows are the server last-good snapshot. */
+  stale?: boolean;
+  staleAt?: number;
 };
 
 /** The tracked universe the top 10 is ranked from. Identity only — every
@@ -250,7 +259,7 @@ async function fetchCrumbSession(): Promise<CrumbSession | null> {
     const seed = await fetch("https://fc.yahoo.com", {
       headers: { "User-Agent": UA },
       redirect: "manual",
-      signal: AbortSignal.timeout(6_000),
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     });
     const cookies = (seed.headers.getSetCookie?.() ?? [])
       .map((header) => header.split(";")[0])
@@ -260,7 +269,7 @@ async function fetchCrumbSession(): Promise<CrumbSession | null> {
 
     const crumbResponse = await fetch("https://query1.finance.yahoo.com/v1/test/getcrumb", {
       headers: { "User-Agent": UA, Cookie: cookie },
-      signal: AbortSignal.timeout(6_000),
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     });
     if (!crumbResponse.ok) return null;
     const crumb = (await crumbResponse.text()).trim();
@@ -302,7 +311,7 @@ async function fetchV7Quotes(session: CrumbSession): Promise<V7Quote[] | null> {
 
   const response = await fetch(url, {
     headers: { "User-Agent": UA, Accept: "application/json", Cookie: session.cookie },
-    signal: AbortSignal.timeout(8_000),
+    signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
   });
   if (!response.ok) {
     console.warn(`[global] Yahoo v7 quote returned ${response.status}`);
@@ -331,7 +340,7 @@ async function fetchV10Quote(session: CrumbSession, ticker: string): Promise<V7Q
 
     const response = await fetch(url, {
       headers: { "User-Agent": UA, Accept: "application/json", Cookie: session.cookie },
-      signal: AbortSignal.timeout(8_000),
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     });
     if (!response.ok) return null;
 
@@ -385,8 +394,12 @@ export async function getGlobalTopStocks(): Promise<GlobalStocksResult> {
   }
 
   const empty: GlobalStocksResult = { rows: [], tracked: STOCK_CANDIDATES.length, fetchedAt: Date.now() };
+  const lastGood = () => {
+    const last = recallLastGood<GlobalStocksResult>("global-stocks");
+    return last ? { ...last.value, stale: true, staleAt: last.storedAt } : empty;
+  };
   const session = await getCrumbSession();
-  if (!session) return empty;
+  if (!session) return lastGood();
 
   let quotes = await fetchV7Quotes(session);
   if (!quotes) {
@@ -394,7 +407,7 @@ export async function getGlobalTopStocks(): Promise<GlobalStocksResult> {
     const refreshed = await getCrumbSession(true);
     if (refreshed) quotes = await fetchV7Quotes(refreshed);
   }
-  if (!quotes) return empty;
+  if (!quotes) return lastGood();
 
   const byTicker = new Map(quotes.map((quote) => [quote.symbol?.toUpperCase(), quote]));
   const usableSession = crumbSession ?? session;
@@ -416,6 +429,8 @@ export async function getGlobalTopStocks(): Promise<GlobalStocksResult> {
     tracked: STOCK_CANDIDATES.length,
     fetchedAt: Date.now(),
   };
+  if (!result.rows.length) return lastGood();
   stocksCache = { at: result.fetchedAt, result };
+  rememberLastGood("global-stocks", result);
   return result;
 }

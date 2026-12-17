@@ -1,5 +1,6 @@
 import { directionClass, formatPct, formatPrice } from "@/lib/format";
 import type { GlobalQuote } from "@/lib/market-data/global-tape";
+import { FeedUnavailableStrip } from "@/components/terminal/FeedGuard";
 
 function AssetIcon({ icon }: { icon: GlobalQuote["icon"] }) {
   const common = "h-7 w-7 shrink-0";
@@ -53,7 +54,7 @@ function AssetIcon({ icon }: { icon: GlobalQuote["icon"] }) {
 
 /** Global market tape above the stock tape. Groups repeat so the loop never shows a gap. */
 export function GlobalTape({ quotes }: { quotes: GlobalQuote[] }) {
-  if (!quotes.length) return null;
+  if (!quotes.length) return <FeedUnavailableStrip label="Pasar global" />;
   const group = (key: number) => (
     <div key={key} aria-hidden={key > 0 || undefined} className="market-tape-group">
       {quotes.map((quote) => (

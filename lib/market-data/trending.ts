@@ -2,6 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 import { getCompanyCatalogEntry } from "@/lib/company-catalog";
+import { recallLastGood, rememberLastGood, UPSTREAM_TIMEOUT_MS } from "./last-good";
 
 export type MarketCapFilter = "all" | "gt100t" | "gt50t" | "gt10t" | "gt1t" | "under1t";
 
@@ -25,6 +26,9 @@ export type MarketActivity = {
   byMarketCap: Record<MarketCapFilter, TrendingStock[]>;
   byVolume: TrendingStock[];
   fetchedAt: string | null;
+  /** True when this is the server last-good snapshot, not a fresh fetch. */
+  stale?: boolean;
+  staleAt?: number;
 };
 
 const COLUMNS = ["name", "close", "change", "Perf.W", "Perf.1M", "Value.Traded", "volume", "market_cap_basic", "price_earnings_ttm", "net_income_ttm", "earnings_per_share_basic_ttm"];
@@ -66,7 +70,7 @@ export const getMarketActivity = cache(async (): Promise<MarketActivity> => {
         range: [0, 999],
       }),
       next: { revalidate: 90 },
-      signal: AbortSignal.timeout(5_000),
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     });
     if (!response.ok) throw new Error(`Scanner returned ${response.status}`);
     const body = (await response.json()) as { data?: Array<{ d?: unknown[] }> };
@@ -109,10 +113,14 @@ export const getMarketActivity = cache(async (): Promise<MarketActivity> => {
       under1t: rankedVolume.filter((stock) => belongs(stock, "under1t")).slice(0, 10),
     };
     const byVolume = rankedVolume.slice(0, 10);
-    return { allStocks: stocks, byMarketCap, byVolume, fetchedAt: new Date().toISOString() };
+    if (!stocks.length) throw new Error("Scanner returned no usable IDX rows");
+    const activity: MarketActivity = { allStocks: stocks, byMarketCap, byVolume, fetchedAt: new Date().toISOString() };
+    rememberLastGood("market-activity", activity);
+    return activity;
   } catch (error) {
     console.error("[trending] delayed market snapshot unavailable:", error);
-    return unavailable();
+    const last = recallLastGood<MarketActivity>("market-activity");
+    return last ? { ...last.value, stale: true, staleAt: last.storedAt } : unavailable();
   }
 });
 
